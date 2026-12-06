@@ -11,3 +11,21 @@
 # check = "licence"
 # reason = "Built output of js-slang's specifications; the licence is that of the source repository."
 # expires = 2027-11-27
+
+[[exception]]
+repo = "docs.sourceacademy.org"
+check = "licence"
+reason = "Built output of js-slang's specifications (with fonts and PDFs); the licence is that of the source repository."
+expires = 2027-12-06
+
+[[exception]]
+repo = "sourceacademy.org"
+check = "licence"
+reason = "Built output of the frontend repository, committed by its deployment; the licence is that of the source repository."
+expires = 2027-12-06
+
+[[exception]]
+repo = "source-academy.github.io"
+check = "licence"
+reason = "A redirect to sourceacademy.org (two HTML files and a service worker); nothing to license."
+expires = 2027-12-06

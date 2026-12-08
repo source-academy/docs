@@ -8,14 +8,14 @@ It is for someone who is making a visualizer for a language of their own. A visu
 
 ## The parts
 
-| Part                             | Where it lives                              | What it is                                                                                                                 |
-| -------------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| Protocol package `common-<tool>` | `plugins`, `src/common/<tool>`              | The channel's id, the id in the plugin directory, and the types of the messages. Used by both sides, so it has no UI code. |
-| Runner plugin `runner-<tool>`    | `plugins`, `src/runner/<tool>`              | The evaluator's half: collects what the picture needs and sends it over the channel.                                       |
-| Web plugin `web-<tool>`          | `plugins`, `src/web/<tool>`                 | The host's half: receives the messages and contributes the tab.                                                            |
-| Plugin directory entry           | `plugin-directory`, `src/plugins/<tool>.ts` | The plugin's id and name, how its tab behaves, and the URL of the web bundle.                                              |
-| The evaluator                    | the language's own repository               | Registers the runner plugin and asks the host to load the web plugin.                                                      |
-| Language directory entry         | `language-directory`, `src/languages/...`   | Offers the visualizer for a language: an evaluator of its own that names the plugin.                                       |
+| Part                             | Where it lives                                | What it is                                                                                                                 |
+| -------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Protocol package `common-<tool>` | `plugins`, `src/common/<tool>`                | The channel's id, the id in the plugin directory, and the types of the messages. Used by both sides, so it has no UI code. |
+| Runner plugin `runner-<tool>`    | `plugins`, `src/runner/<tool>`                | The evaluator's half: collects what the picture needs and sends it over the channel.                                       |
+| Web plugin `web-<tool>`          | `plugins`, `src/web/<tool>`                   | The host's half: receives the messages and contributes the tab.                                                            |
+| Plugin directory entry           | `language-directory`, `src/plugins/<tool>.ts` | The plugin's id and name, how its tab behaves, and the URL of the web bundle.                                              |
+| The evaluator                    | the language's own repository                 | Registers the runner plugin and asks the host to load the web plugin.                                                      |
+| Language directory entry         | `language-directory`, `src/languages/...`     | Offers the visualizer for a language: an evaluator of its own that names the plugin.                                       |
 
 The three packages need not live in the `plugins` repository: the plugin directory entry can point to a bundle anywhere. That repository has the build and the deployment ready, so the rest of this guide assumes it.
 
@@ -123,7 +123,7 @@ In the `plugins` repository, each package has a `manifest.json`: `{"type": "inst
 | The channel, the ids, the messages | [`common-e-stepper`](https://github.com/source-academy/plugins/tree/main/src/common/e-stepper)                                                                                                |
 | The runner's base class            | [`runner-e-stepper`](https://github.com/source-academy/plugins/tree/main/src/runner/e-stepper), on [`runner-stepper`](https://github.com/source-academy/plugins/tree/main/src/runner/stepper) |
 | The host plugin and the view       | [`web-e-stepper`](https://github.com/source-academy/plugins/tree/main/src/web/e-stepper), `EStepperHostPlugin.tsx`                                                                            |
-| The plugin directory entry         | [`plugin-directory`](https://github.com/source-academy/plugin-directory/tree/main/src/plugins), `eStepper.ts`                                                                                 |
+| The plugin directory entry         | [`language-directory`](https://github.com/source-academy/language-directory/tree/main/src/plugins), `eStepper.ts`                                                                             |
 | An evaluator that serves it        | [`py-slang`](https://github.com/source-academy/py-slang/tree/main/src/conductor), `PyEStepperEvaluator.ts` and `estepper/PyEStepperRunnerPlugin.ts`                                           |
 
 The other shapes that exist:

@@ -18,7 +18,7 @@ An API server runs the backend as a **release**: the workflow `cd.yml` builds it
 
 Most of the rest is static files on GitHub Pages, each built by its own repository's workflow:
 
-- the **directories** (`language-directory`, `plugin-directory`, and the plugin directory file of `plugins`) and the **modules** (`modules`);
+- the **directories** (`language-directory`, which has the languages and the plugins, and the plugin directory file of `plugins`) and the **modules** (`modules`);
 - the **evaluators** (js-slang, py-slang, scm-slang, java-slang, ocaml-slang) and the **plugin bundles** (`plugins`);
 - the playground-only build of the **frontend**, at <https://source-academy.github.io>;
 - the documentation sites: <https://docs.sourceacademy.org> (this repository publishes into the deployment repository `docs.sourceacademy.org`, as js-slang and py-slang do) and <https://about.sourceacademy.org> (the `about` repository).

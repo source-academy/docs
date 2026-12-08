@@ -18,6 +18,15 @@ hero:
 </a>
 </div>
 
+## Libraries
+
+<div class="landing-grid">
+<a class="landing-card" href="/torch/" target="_self">
+<strong>torch</strong>
+<span>A reimplementation of PyTorch in TypeScript, with an educational focus: API documentation.</span>
+</a>
+</div>
+
 ## For developers
 
 <div class="landing-grid">

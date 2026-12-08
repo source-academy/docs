@@ -17,5 +17,5 @@ exclude = [
   '^https?://127\.0\.0\.1',
   '^https?://example\.(com|org)',
   # the language documentation is published by other repositories: not in this site's build
-  '^file://.*/(javascript|python)(/|$)',
+  '^file://.*/(javascript|python|torch)(/|$)',
 ]

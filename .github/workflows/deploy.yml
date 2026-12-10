@@ -52,7 +52,7 @@ jobs:
           deploy_key: ${{ secrets.DOCS_DEPLOY_SSH_KEY }}
           publish_dir: dist
           external_repository: source-academy/docs.sourceacademy.org
-          publish_branch: master
+          publish_branch: main
           # Keep what the other publishers put there (/javascript, /python and the older folders).
           keep_files: true
           # Not the site's 404 page (it would become the whole domain's) nor VitePress's hash map.

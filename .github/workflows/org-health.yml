@@ -1,8 +1,8 @@
 # The monthly organisation scan (documentation#66). It reads with the token of the read-only GitHub App
 # source-academy-health, and writes one issue ("Organisation health") with the workflow's own token.
 #
-# Pull requests run the unit tests only and get no secret: a pull request's own code must never run with the
-# App's token. The scan runs from the default branch (the schedule, or a manual run).
+# Pull requests run only the unit tests and syntax check, with no App secret: a pull request's own code
+# must never run with the App's token. The scan runs from the default branch (the schedule, or a manual run).
 name: Organisation health
 
 on:
@@ -28,7 +28,8 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: python3 -m unittest discover tools/org-health
@@ -36,17 +37,21 @@ jobs:
 
   scan:
     # Only from the default branch: this job has the App's secret.
-    if: github.event_name != 'pull_request' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: >-
+      github.repository == 'source-academy/docs' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run))
     runs-on: ubuntu-latest
+    concurrency:
+      group: org-health-report
+      cancel-in-progress: false
     permissions:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - id: app
+      - *checkout
+      - &read-token
+        id: app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.APP_CLIENT_ID }}
@@ -60,12 +65,24 @@ jobs:
           permission-security-events: read
           permission-vulnerability-alerts: read
 
-      - name: Scan the organisation
+      - name: Update the report
         env:
           READ_TOKEN: ${{ steps.app.outputs.token }}
           WRITE_TOKEN: ${{ github.token }}
-          DRY_RUN: ${{ inputs.dry_run }}
-        run: |
-          flags=""
-          if [ "$DRY_RUN" = "true" ]; then flags="--dry-run"; fi
-          python3 tools/org-health/scan.py $flags --summary-file "$GITHUB_STEP_SUMMARY"
+        run: python3 tools/org-health/scan.py --summary-file "$GITHUB_STEP_SUMMARY"
+
+  preview:
+    if: >-
+      github.repository == 'source-academy/docs' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      github.event_name == 'workflow_dispatch' && inputs.dry_run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+      - *read-token
+      - name: Preview without issue write permission
+        env:
+          READ_TOKEN: ${{ steps.app.outputs.token }}
+        run: python3 tools/org-health/scan.py --dry-run --summary-file "$GITHUB_STEP_SUMMARY"

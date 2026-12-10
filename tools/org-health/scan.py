@@ -4,7 +4,7 @@
 Read-only: it reads repositories with READ_TOKEN (the token of the source-academy-health GitHub App;
 without it, the ambient `gh` login) and writes only one issue, "Organisation health", in this
 repository with WRITE_TOKEN (the workflow's GITHUB_TOKEN). The issue is edited in place; a comment is
-added only when something is newly failing, so a quiet month is silent.
+added every month to mention the duty holder.
 
     python3 tools/org-health/scan.py --dry-run     # print the report, write nothing
 """
@@ -14,22 +14,24 @@ import base64
 import concurrent.futures
 import datetime as dt
 import html
+import http.client
+import ipaddress
 import json
 import os
 import re
 import socket
+import ssl
 import subprocess
 import sys
 import time
 import tomllib
-import urllib.error
 import urllib.parse
-import urllib.request
 
 ORG = "source-academy"
 DUTY_HOLDER = "martin-henz"  # assigned and mentioned every month; change on handover (see README)
 REPORT_REPO = f"{ORG}/docs"
-LABEL = "org-health"
+REPORT_NUMBER = 75
+REPORT_PATH = f"repos/{REPORT_REPO}/issues/{REPORT_NUMBER}"
 TITLE = "Organisation health"
 MARKER = "<!-- org-health-state:"
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,8 +46,10 @@ CHECKS = {
     "alerts": "Open high or critical Dependabot alerts",
     "scanning": "Code scanning not set up",
     "stale-prs": "Open pull requests older than six months",
+    "stale-branches": "Non-default branches with no commit for over six months",
+    "ci": "Failing Actions workflows on the default branch",
     "branches": "More than 30 branches",
-    "inactive": "No push for over a year (archive, or say who maintains it)",
+    "inactive": "No commit on the default branch for over a year",
     "empty": "Empty repository, no commits (delete it, or push something)",
     "cache": "Actions cache above 80% of its limit (builds slow down when it is evicted; see the cleanup workflow)",
     "links": "README with dead links (a link that answers 404 or 410, or whose host does not exist)",
@@ -53,15 +57,14 @@ CHECKS = {
 MAX_BRANCHES = 30
 DEFAULT_CACHE_LIMIT_BYTES = 10 * 2**30  # the default size of a repository's Actions cache
 CACHE_WARN = 0.8
-# Checks that could not be made, for example because the GitHub App lacks a permission: the report says so,
-# and the scan carries on (one missing permission must not stop the whole monthly scan).
-NOT_CHECKED = set()
+# Reasons keyed by (check, repository).
+NOT_CHECKED = {}
 STALE_DAYS = 180
 INACTIVE_DAYS = 365
 
 
 class ScanError(Exception):
-    """A call failed in a way that the scan must not read as 'healthy': the scan stops and writes nothing."""
+    """The scan cannot safely continue."""
 
 
 # A 403 means three different things: a feature that is switched off for the repository (an expected absence),
@@ -75,7 +78,7 @@ def run_gh(cmd, token, absent=()):
     """Runs `gh`, retrying transient failures (server errors, rate limits). Returns stdout, or None if the call
     failed with a status in `absent` and, for a 403, with a message that says the feature is off. Any other
     failure raises ScanError."""
-    env = dict(os.environ, **({"GH_TOKEN": token} if token else {}))
+    env = {**os.environ, **({"GH_TOKEN": token} if token else {})}
     for attempt in range(3):
         r = subprocess.run(cmd, capture_output=True, text=True, env=env)
         if r.returncode == 0:
@@ -83,36 +86,77 @@ def run_gh(cmd, token, absent=()):
         m = re.search(r"HTTP (\d{3})", r.stderr)
         status = int(m.group(1)) if m else None
         rate_limited = status in (403, 429) and bool(RATE_LIMITED.search(r.stderr))
-        if status in absent and not rate_limited and (status != 403 or FEATURE_OFF.search(r.stderr)):
+        partial = False
+        if "--paginate" in cmd and r.stdout.strip():
+            try:
+                emitted = json.loads(r.stdout)
+                partial = not (emitted == [] or (isinstance(emitted, list) and len(emitted) == 1 and
+                               isinstance(emitted[0], dict) and str(emitted[0].get("status")) == str(status)))
+            except ValueError:
+                partial = True
+        if status in absent and not partial and not rate_limited and (status != 403 or FEATURE_OFF.search(r.stderr)):
             return None
         if rate_limited:
-            time.sleep(30 * (attempt + 1))  # a limit is lifted by waiting
+            if attempt < 2:
+                time.sleep(30 * (attempt + 1))  # a limit is lifted by waiting
             continue
         if status is not None and status < 500 and status != 429:
             break  # a refusal will not change by asking again
-        time.sleep(2 + 3 * attempt)
-    raise ScanError(f"{' '.join(cmd[:3])}: {r.stderr.strip()[:200]}")
+        if attempt < 2:
+            time.sleep(2 + 3 * attempt)
+    # Keep private API details out of public logs.
+    if status == 403 and "Resource not accessible by integration" in r.stderr:
+        raise ScanError("Resource not accessible by integration (HTTP 403)")
+    raise ScanError(f"GitHub read failed (HTTP {status or 'unknown'}); check access and rate limits")
+
+
+def require(condition, message):
+    if not condition:
+        raise ScanError(message)
+
+
+def decoded(text):
+    try:
+        value = json.loads(text)
+    except (ValueError, TypeError):
+        raise ScanError("GitHub returned empty or invalid JSON") from None
+    require(value is not None, "GitHub returned null")
+    return value
+
+
+def pages(cmd, token, absent=()):
+    raw = run_gh(cmd + ["--paginate", "--slurp"], token, absent)
+    if raw is None:
+        return None
+    data = decoded(raw)
+    require(isinstance(data, list) and data, "missing GitHub result page")
+    return data
 
 
 def gh(path, token, paginate=False, absent=()):
     """The JSON of a GitHub API call; None only if it failed with a status in `absent`."""
-    out_text = run_gh(["gh", "api", path] + (["--paginate"] if paginate else []), token, absent)
-    if out_text is None:
-        return None
-    text = out_text.strip()
-    if not paginate:
-        return json.loads(text) if text else None
-    out, dec, i = [], json.JSONDecoder(), 0
-    while i < len(text):  # --paginate prints one JSON document per page
-        value, i = dec.raw_decode(text, i)
-        out.extend(value) if isinstance(value, list) else out.append(value)
-        while i < len(text) and text[i].isspace():
-            i += 1
-    return out
+    cmd = ["gh", "api", path]
+    if paginate:
+        data = pages(cmd, token, absent)
+        if data is None:
+            return None
+        require(all(isinstance(p, list) for p in data), "invalid GitHub list page")
+        return [item for page in data for item in page]
+    raw = run_gh(cmd, token, absent)
+    return None if raw is None else decoded(raw)
 
 
-def days(iso):
-    return (TODAY - dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))).days
+def timestamp(value):
+    try:
+        result = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+        require(result.tzinfo is not None, "GitHub timestamp has no timezone")
+        return result
+    except (AttributeError, ValueError):
+        raise ScanError("invalid GitHub timestamp") from None
+
+
+def older_than(value, days):
+    return timestamp(value) < TODAY - dt.timedelta(days=days)
 
 
 def cache_limit_bytes(r, token):
@@ -121,8 +165,11 @@ def cache_limit_bytes(r, token):
     is a paid feature) and 404. Any other failure stops the scan, as everywhere: a limit that could not be read
     must not turn into a guess that makes a healthy repository look full."""
     data = gh(f"{r}/actions/cache/storage-limit", token, absent=(402, 404))
+    if data is None:
+        return DEFAULT_CACHE_LIMIT_BYTES
     gb = data.get("max_cache_size_gb") if isinstance(data, dict) else None
-    return int(gb * 2**30) if isinstance(gb, (int, float)) and gb > 0 else DEFAULT_CACHE_LIMIT_BYTES
+    require(type(gb) is int and gb > 0, "invalid Actions cache limit")
+    return gb * 2**30
 
 
 def cache_usage(r, token):
@@ -133,11 +180,11 @@ def cache_usage(r, token):
     except ScanError as e:
         if "Resource not accessible by integration" not in str(e):
             raise
-        NOT_CHECKED.add("cache")
+        NOT_CHECKED["cache", r.rsplit("/", 1)[1]] = "cache usage permission unavailable"
         return None
-    if not usage:
-        return None
-    return usage["active_caches_size_in_bytes"], cache_limit_bytes(r, token)
+    size = usage.get("active_caches_size_in_bytes") if isinstance(usage, dict) else None
+    require(type(size) is int and size >= 0, "invalid Actions cache usage")
+    return size, cache_limit_bytes(r, token)
 
 
 # Links in READMEs. The network is noisy, so only a definite sign counts as dead: the answer 404 or 410, or a host
@@ -145,7 +192,7 @@ def cache_usage(r, token):
 # server error is not reported: if the page is really gone, a later scan finds it. (This differs on purpose from the
 # calls to GitHub above, whose failure stops the scan: there a failure says nothing about the repository, here an
 # unreachable site says nothing about a link.)
-LINK = re.compile(r"""https?://[^\s<>"'`\[\]]+""")
+LINK = re.compile(r"""https?://[^\s<>"'`\[\]]+""", re.I)
 # a code span: a run of backticks up to the next run of the same length (not across a blank line)
 SPAN = re.compile(r"(?<!`)(?P<c>`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)(?P=c)(?!`)", re.S)
 COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.S)  # not rendered, so not a link that a reader follows
@@ -155,11 +202,11 @@ LINK_SKIP = re.compile(
     r"^https?://(?:localhost|127(?:\.\d{1,3}){3}|0\.0\.0\.0|example\.(?:com|org)|your-[^/:?#]*)(?=[:/?#]|$)"
     r"|\{[^}]*\}|\$\{",  # {id} and ${VAR}: a template, not an address
     re.I)
-ANGLE = re.compile(r"<(https?://[^\s<>]+)>")  # an autolink
+ANGLE = re.compile(r"<(https?://[^\s<>]+)>", re.I)  # an autolink
 ATTR = re.compile(r"""(?:href|src)\s*=\s*(?:"(https?://[^"\s]+)"|'(https?://[^'\s]+)'|(https?://[^\s"'<>`]+))""", re.I)  # an HTML attribute
 NO_SUCH_HOST = {c for c in (getattr(socket, "EAI_NONAME", None), getattr(socket, "EAI_NODATA", None)) if c is not None}
 LINK_CACHE = {}  # url -> dead?, so that a link used in many READMEs is asked once
-DEAD_LINKS = {}  # repository -> its dead links, for the report (the state keeps only the counts)
+DEAD_LINKS = {}  # README line numbers only; never publish destination URLs.
 
 
 def strip_code_blocks(text):
@@ -215,11 +262,13 @@ def delimited_links(text):
         return " "
     text = ATTR.sub(take_attr, ANGLE.sub(take, text))
     out, i = [], 0
+    start = re.compile(r"\]\((?=https?://)", re.I)
     while True:
-        j = text.find("](http", i)
-        if j < 0:
+        match = start.search(text, i)
+        if not match:
             out.append(text[i:])
             break
+        j = match.start()
         out.append(text[i:j + 1])
         k, depth = j + 2, 0
         while k < len(text) and not text[k].isspace():
@@ -249,39 +298,90 @@ def trim_url(url):
     return url
 
 
+def readme_link_locations(text):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")  # a README with Windows line endings
+    def blank(match):
+        return " " + "\n" * match.group().count("\n")
+    text = SPAN.sub(blank, COMMENT.sub(blank, strip_code_blocks(text)))
+    found = {}
+    for number, line in enumerate(text.split("\n"), 1):
+        delimited, rest = delimited_links(line)
+        for url in delimited + [trim_url(m) for m in LINK.findall(rest)]:
+            url = url.split("#", 1)[0]
+            if url.lower().startswith(("http://", "https://")) and not LINK_SKIP.search(url):
+                found.setdefault(url, set()).add(number)
+    return found
+
+
 def readme_links(text):
     """The absolute links of a README, without the placeholders of examples and without what is in code."""
-    text = text.replace("\r\n", "\n").replace("\r", "\n")  # a README with Windows line endings
-    text = SPAN.sub(" ", COMMENT.sub(" ", strip_code_blocks(text)))
-    delimited, rest = delimited_links(text)
-    found = set()
-    for url in delimited + [trim_url(m) for m in LINK.findall(rest)]:
-        url = url.split("#")[0]
-        if url and not LINK_SKIP.search(url):
-            found.add(url)
-    return sorted(found)
+    return sorted(readme_link_locations(text))
+
+
+def public_addresses(host, port):
+    try:
+        ipaddress.ip_address(host)
+        name = host
+    except ValueError:
+        name = host.rstrip(".")
+        if "." not in name or name.endswith((".localhost", ".local", ".internal", ".home.arpa")):
+            return []
+        name += "."  # no resolver search suffix
+    answers = socket.getaddrinfo(name, port, type=socket.SOCK_STREAM)
+    for _, _, _, _, address in answers:
+        ip = ipaddress.ip_address(address[0])
+        if (not ip.is_global or ip.is_multicast or ip.is_reserved
+                or (ip.version == 6 and (ip.sixtofour is not None or ip.teredo is not None
+                                        or ip.ipv4_mapped is not None or ip.scope_id is not None))):
+            return []
+    return answers
+
+
+def link_response(url, method, timeout):
+    parts = urllib.parse.urlsplit(url)
+    port = {"http": 80, "https": 443}.get(parts.scheme)
+    if (port is None or not parts.hostname or parts.username is not None or "%" in parts.hostname
+            or parts.port not in (None, port)):
+        return None, None
+    host = parts.hostname.encode("idna").decode("ascii")
+    path = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
+    for family, kind, proto, _, address in public_addresses(host, port):
+        context = ssl.create_default_context() if parts.scheme == "https" else None
+        conn = (http.client.HTTPSConnection(host, port, context=context) if context
+                else http.client.HTTPConnection(host, port))
+        try:
+            with socket.socket(family, kind, proto) as sock:
+                sock.settimeout(timeout)
+                sock.connect(address)
+                conn.sock = context.wrap_socket(sock, server_hostname=host) if context else sock
+                conn.request(method, path, headers={"User-Agent": "source-academy-health-scan"})
+                with conn.getresponse() as response:
+                    return response.status, response.getheader("Location")
+        except OSError:
+            continue
+        finally:
+            conn.close()
+    return None, None
 
 
 def http_status(url, timeout=15):
-    """The HTTP status of a URL (redirects followed); "dns" for a host that does not exist; None for any other failure
-    (timeout, TLS...). A refused or mis-answered HEAD is asked again with GET."""
+    """Return the status, "dns" for a missing host, or None if inconclusive."""
     def ask(method):
-        req = urllib.request.Request(url, method=method, headers={"User-Agent": "source-academy-health-scan"})
-        try:
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.status
-        except urllib.error.HTTPError as e:
-            return e.code
-        except urllib.error.URLError as e:
-            # Only "no such host" is a definite sign: a resolver that is unavailable or times out (EAI_AGAIN) is noise.
-            gone = isinstance(e.reason, socket.gaierror) and e.reason.errno in NO_SUCH_HOST
-            return "dns" if gone else None
-        except Exception:
-            return None
+        dest = url
+        for _ in range(6):  # at most five redirects
+            try:
+                status, location = link_response(dest, method, timeout)
+                if status not in (301, 302, 303, 307, 308) or not location:
+                    return status
+                dest = urllib.parse.urljoin(dest, location)
+            except socket.gaierror as exc:
+                # Only "no such host" is a definite sign: a resolver that is unavailable or times out (EAI_AGAIN) is noise.
+                return "dns" if exc.errno in NO_SUCH_HOST else None
+            except (OSError, ValueError, http.client.HTTPException):
+                return None
+        return None
     status = ask("HEAD")
-    if status == "dns" or (isinstance(status, int) and status < 400):
-        return status
-    return ask("GET")
+    return ask("GET") if isinstance(status, int) and status >= 400 else status
 
 
 def is_dead(url, fetch=None, sleep=time.sleep):
@@ -308,9 +408,149 @@ def dead_links(text):
 def readme_text(r, token):
     """The README of a repository, or None if it has none."""
     data = gh(f"{r}/readme", token, absent=(404,))
-    if not isinstance(data, dict) or data.get("encoding") != "base64":
+    if data is None:
         return None
-    return base64.b64decode(data.get("content", "")).decode("utf-8", "replace")
+    require(isinstance(data, dict) and data.get("encoding") == "base64"
+            and isinstance(data.get("content"), str), "invalid README response")
+    try:
+        return base64.b64decode("".join(data["content"].split()), validate=True).decode("utf-8", "replace")
+    except ValueError:
+        raise ScanError("invalid README encoding") from None
+
+
+# REST branch listings omit commit dates.
+REFS = """
+query($owner: String!, $name: String!, $endCursor: String) {
+  repository(owner: $owner, name: $name) {
+    visibility isArchived
+    refs(refPrefix: "refs/heads/", first: 100, after: $endCursor) {
+      totalCount nodes { name target { ... on Commit { committedDate } } }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+"""
+
+
+def branch_tips(name, token):
+    result = pages(["gh", "api", "graphql", "-f", f"query={REFS}", "-f", f"owner={ORG}",
+                    "-f", f"name={name}"], token)
+    tips = {}
+    counts = set()
+    for i, page in enumerate(result):
+        require(isinstance(page, dict) and not page.get("errors"), "branch query failed")
+        repo = page.get("data", {}).get("repository")
+        require(isinstance(repo, dict) and repo.get("visibility") == "PUBLIC" and repo.get("isArchived") is False,
+                "repository scope changed during scan")
+        refs = repo["refs"]
+        require(type(refs["totalCount"]) is int, "invalid branch count")
+        counts.add(refs["totalCount"])
+        require(isinstance(refs["nodes"], list) and refs["pageInfo"]["hasNextPage"] is (i < len(result) - 1),
+                "incomplete branch page")
+        for node in refs["nodes"]:
+            name, date = node["name"], node["target"]["committedDate"]
+            require(isinstance(name, str) and name and name not in tips, "inconsistent branch listing")
+            timestamp(date)
+            tips[name] = date
+    require(counts == {len(tips)}, "incomplete branch listing")
+    return tips
+
+
+CI_EVENTS = ("push", "schedule", "workflow_dispatch")
+CI_FAILURE = {"failure", "timed_out", "action_required", "startup_failure", "stale"}
+CI_OTHER = {"cancelled", "skipped", "neutral"}
+
+
+def workflow_files(r, default, token):
+    query = urllib.parse.urlencode({"ref": default})
+    listing = gh(f"{r}/contents/.github/workflows?{query}", token, absent=(404,))
+    if listing is None:
+        return set()
+    # The Contents API caps directory listings at 1,000 entries.
+    require(isinstance(listing, list) and len(listing) < 1000, "incomplete workflow directory listing")
+    files = set()
+    for entry in listing:
+        require(isinstance(entry, dict) and isinstance(entry.get("name"), str)
+                and entry.get("path") == ".github/workflows/" + entry["name"]
+                and entry.get("type") in {"file", "dir", "symlink", "submodule"}, "invalid workflow directory entry")
+        if entry["type"] == "file":
+            files.add(entry["path"])
+    return files
+
+
+def default_branch_ci(r, default, token):
+    result = pages(["gh", "api", f"{r}/actions/workflows?per_page=100"], token)
+    workflows = {}
+    for page in result:
+        require(isinstance(page.get("workflows"), list), "invalid workflow listing")
+        for w in page["workflows"]:
+            wid = w["id"]
+            require(type(wid) is int and wid > 0 and wid not in workflows, "inconsistent workflow listing")
+            workflows[wid] = w
+    require(all(type(p["total_count"]) is int and p["total_count"] == len(workflows) for p in result), "incomplete workflow listing")
+    active = failed = inconclusive = missing = 0
+    files = None
+    own_run = os.environ.get("GITHUB_RUN_ID") if r == "repos/" + os.environ.get("GITHUB_REPOSITORY", "") else None
+    for wid, w in workflows.items():
+        require(isinstance(w["path"], str) and w["path"] and w["state"] in
+                {"active", "deleted", "disabled_fork", "disabled_inactivity", "disabled_manually"},
+                "invalid workflow metadata")
+        if w["state"] != "active" or w["path"] == "dynamic/dependabot/dependabot-updates":
+            continue
+        if w["path"].startswith(".github/workflows/"):
+            if files is None:
+                files = workflow_files(r, default, token)
+            if w["path"] not in files:
+                continue  # Actions can list deleted files as active.
+        active += 1
+        latest = None
+        # A preview can hide a failed publication.
+        events = ("schedule",) if r == f"repos/{REPORT_REPO}" and w["path"] == ".github/workflows/org-health.yml" else CI_EVENTS
+        for event in events:
+            # Fetch the previous run if the newest is this scan.
+            limit = 2 if own_run and event == os.environ.get("GITHUB_EVENT_NAME") else 1
+            query = urllib.parse.urlencode({"branch": default, "event": event, "per_page": limit})
+            data = gh(f"{r}/actions/workflows/{wid}/runs?{query}", token)
+            total, runs = data["total_count"], data["workflow_runs"]
+            require(type(total) is int and total >= 0 and isinstance(runs, list) and
+                    len(runs) == min(total, limit), "incomplete Actions run listing")
+            for run in runs:
+                require(run["head_branch"] == default and run["event"] == event and run["workflow_id"] == wid
+                        and type(run["id"]) is int and run["id"] > 0, "unexpected Actions run")
+                if str(run["id"]) == own_run:
+                    continue
+                created = timestamp(run["created_at"])
+                if latest is None or (created, run["id"]) > (timestamp(latest["created_at"]), latest["id"]):
+                    latest = run
+        if latest is None:
+            missing += 1
+        elif latest["status"] == "completed":
+            conclusion = latest["conclusion"]
+            require(conclusion in CI_FAILURE | CI_OTHER | {"success"}, "unknown Actions conclusion")
+            failed += conclusion in CI_FAILURE
+            inconclusive += conclusion in CI_OTHER
+        else:
+            require(latest["status"] in {"queued", "requested", "pending", "in_progress", "waiting"} and latest["conclusion"] is None,
+                    "unknown Actions status")
+            inconclusive += 1
+    name = r.rsplit("/", 1)[1]
+    if not active:
+        NOT_CHECKED["ci", name] = "no active workflows"
+    elif missing or inconclusive:
+        parts = []
+        if missing:
+            parts.append(f"{missing} workflow(s) without an eligible default-branch run")
+        if inconclusive:
+            parts.append(f"{inconclusive} workflow(s) without a pass/fail result")
+        NOT_CHECKED["ci", name] = "; ".join(parts)
+    return f"{failed} workflow(s)" if failed else None
+
+
+def validate_open_items(rows, kind):
+    require(isinstance(rows, list) and all(isinstance(row, dict) and type(row.get("number")) is int
+            and row["number"] > 0 and row.get("state") == "open" for row in rows),
+            f"invalid open {kind} listing")
+    require(len({row["number"] for row in rows}) == len(rows), f"duplicate {kind} across pages")
 
 
 def scan_repo(repo, token):
@@ -319,61 +559,88 @@ def scan_repo(repo, token):
     ref = urllib.parse.quote(default or "", safe="")  # a branch name goes into a URL: # and % need encoding
     r = f"repos/{ORG}/{name}"
     failed = {}
-    if not repo.get("license"):
+    require(repo["license"] is None or (isinstance(repo["license"], dict) and repo["license"].get("spdx_id")),
+            "invalid repository licence")
+    if repo["license"] is None:
         failed["licence"] = ""
-    profile = gh(f"{r}/community/profile", token)
-    if profile is not None and not (profile.get("files") or {}).get("readme"):
+    text = readme_text(r, token)
+    if text is None:
         failed["readme"] = ""
+    branches = branch_tips(name, token)
     # An empty repository has no branches and no default branch to look at: it is a finding of its own,
     # and the checks that need a branch are skipped for it.
-    branches = gh(f"{r}/branches?per_page=100", token, paginate=True)
-    empty = not branches or not default
-    if empty:
+    if not branches:
         failed["empty"] = ""
     else:
+        require(default in branches, "default branch missing from branch listing")
         branch = gh(f"{r}/branches/{ref}", token)
+        require(type(branch["protected"]) is bool, "invalid branch protection response")
         rules = gh(f"{r}/rules/branches/{ref}", token, absent=(404,))
-        if not ((branch and branch.get("protected")) or rules):
+        require(rules is None or (isinstance(rules, list) and all(isinstance(rule, dict) and rule.get("type") for rule in rules)),
+                "invalid branch rules")
+        if not (branch["protected"] or rules):
             failed["protection"] = ""
+        stale = sum(older_than(date, STALE_DAYS) for b, date in branches.items() if b != default)
+        if stale:
+            failed["stale-branches"] = str(stale)
+        # The last commit on the default branch, not `pushed_at`: that moves when anyone pushes a branch.
+        if older_than(branches[default], INACTIVE_DAYS):
+            failed["inactive"] = f"{(TODAY - timestamp(branches[default])).days // 30} months"
+        ci = default_branch_ci(r, default, token)
+        if ci:
+            failed["ci"] = ci
     alerts = gh(f"{r}/dependabot/alerts?state=open&severity=critical,high&per_page=100", token, paginate=True, absent=(403, 404))
     if alerts is None:  # Dependabot alerts are switched off for this repository
         failed["alerts"] = "alerts are off"
-    elif alerts:
-        failed["alerts"] = str(len(alerts))
+    else:
+        validate_open_items(alerts, "Dependabot alerts")
+        if alerts:
+            failed["alerts"] = str(len(alerts))
     setup = gh(f"{r}/code-scanning/default-setup", token, absent=(403, 404))
     analyses = gh(f"{r}/code-scanning/analyses?per_page=1", token, absent=(403, 404))
-    if not ((setup and setup.get("state") == "configured") or analyses):
+    require(setup is None or setup["state"] in {"configured", "not-configured"}, "invalid code scanning setup")
+    require(analyses is None or (isinstance(analyses, list) and all(isinstance(a, dict) and type(a.get("id")) is int for a in analyses)),
+            "invalid code scanning analyses")
+    if not ((setup and setup["state"] == "configured") or analyses):
         failed["scanning"] = ""
     prs = gh(f"{r}/pulls?state=open&per_page=100", token, paginate=True)
-    stale = [p for p in prs if days(p["created_at"]) > STALE_DAYS]
+    validate_open_items(prs, "pull requests")
+    stale = [p for p in prs if older_than(p["created_at"], STALE_DAYS)]
     if stale:
         failed["stale-prs"] = f"{len(stale)} of {len(prs)}"
     if len(branches) > MAX_BRANCHES:
         failed["branches"] = str(len(branches))
-    if not empty:
-        # The last commit on the default branch, not `pushed_at`: that moves when anyone pushes a branch.
-        latest = gh(f"{r}/commits?sha={ref}&per_page=1", token, absent=(409,))  # 409: no commits
-        if latest and days(latest[0]["commit"]["committer"]["date"]) > INACTIVE_DAYS:
-            failed["inactive"] = f"{days(latest[0]['commit']['committer']['date']) // 30} months"
-    text = readme_text(r, token)
     dead = dead_links(text) if text else []
     if dead:
         failed["links"] = str(len(dead))
-        DEAD_LINKS[name] = dead
+        locations = readme_link_locations(text)
+        DEAD_LINKS[name] = sorted({line for url in dead for line in locations[url]})
     cache = cache_usage(r, token)
     if cache is not None and cache[0] > CACHE_WARN * cache[1]:
         failed["cache"] = f"{cache[0] / 2**30:.1f} of {cache[1] // 2**30} GB"
     return failed
 
 
-def load_exceptions():
-    path = os.path.join(HERE, "health-exceptions.toml")
+REPO_NAME = re.compile(r"[a-zA-Z0-9._-]+")
+
+
+def load_exceptions(path=os.path.join(HERE, "health-exceptions.toml")):
     with open(path, "rb") as f:
-        items = tomllib.load(f).get("exception", [])
-    active, expired = {}, []
+        config = tomllib.load(f)
+    require(not (config.keys() - {"exception"}), "unknown exception configuration key")
+    items = config.get("exception", [])
+    require(isinstance(items, list), "exceptions must be an array")
+    active, expired, seen = {}, [], set()
     for e in items:
-        if dt.date.fromisoformat(str(e["expires"])) >= TODAY.date():
-            active[(e["repo"], e["check"])] = e["reason"]
+        require(isinstance(e, dict) and e.keys() == {"repo", "check", "reason", "expires"}
+                and isinstance(e["repo"], str) and REPO_NAME.fullmatch(e["repo"])
+                and e["check"] in CHECKS and isinstance(e["reason"], str) and e["reason"].strip(),
+                "invalid exception entry")
+        key = (e["repo"], e["check"])
+        require(key not in seen and type(e["expires"]) is dt.date, "duplicate exception or invalid expiry date")
+        seen.add(key)
+        if e["expires"] >= TODAY.date():
+            active[key] = e["reason"]
         else:
             expired.append(e)
     return active, expired
@@ -383,66 +650,133 @@ def render(state, exceptions_used, expired, changes, repos_total):
     lines = [f"Scanned **{repos_total}** active repositories on {TODAY:%d %B %Y}. Read-only: "
              "[`tools/org-health`](https://github.com/source-academy/docs/tree/main/tools/org-health).", ""]
     lines += ["| check | failing | change |", "| --- | --- | --- |"]
-    skipped = [CHECKS[c] for c in CHECKS if c in NOT_CHECKED]
     for c, title in CHECKS.items():
         n = len(state.get(c, {}))
         ch = changes.get(c, {"new": [], "fixed": []})
-        delta = ", ".join(filter(None, [f"+{len(ch['new'])} new" if ch["new"] else "", f"-{len(ch['fixed'])} fixed" if ch["fixed"] else ""])) or "no change"
+        delta = ", ".join(f"{len(ch[key])} {key}" for key in ("new", "fixed", "changed", "exempted", "inapplicable") if ch.get(key)) or "no change"
         if not changes:  # no earlier report to compare with: "no change" would say something that was not checked
             delta = "first scan"
-        lines.append(f"| {title} | {n} | {delta} |")
-    if skipped:
-        lines += ["", "**Not checked** (the GitHub App lacks a permission, see the README of `tools/org-health`; the table shows the last known result): " + "; ".join(skipped)]
+        elif c not in changes:
+            delta = "first measurement"
+        unavailable = sum(check == c for check, _ in NOT_CHECKED)
+        count = f"{n} ({unavailable} without a full verdict)" if unavailable else str(n)
+        lines.append(f"| {title} | {count} | {delta} |")
+    detail_changes = [(check, key, ch[key]) for check, ch in changes.items()
+                      for key in ("new", "fixed", "changed", "exempted", "inapplicable") if ch.get(key)]
+    if detail_changes:
+        lines += ["", "<details><summary><b>Changes since the previous scan</b></summary>", ""]
+        for check, key, names in detail_changes:
+            lines.append(f"- {CHECKS[check]} ({key}): " + ", ".join(f"`{n}`" for n in names))
+        lines += ["", "</details>"]
+    if NOT_CHECKED:
+        lines += ["", "**Not checked** (where no new verdict is available, the table keeps the last known result):", ""]
+        lines += [f"- `{name}` / {check}: {reason}" for (check, name), reason in sorted(NOT_CHECKED.items())]
     for c, title in CHECKS.items():
         repos = state.get(c, {})
         if not repos:
             continue
-        items = ", ".join(f"`{r}`" + (f" ({d})" if d else "") for r, d in sorted(repos.items()))
-        lines += ["", f"<details><summary><b>{title}</b>: {len(repos)}</summary>", "", items, "", "</details>"]
-    listed = {r: urls for r, urls in sorted(DEAD_LINKS.items()) if r in state.get("links", {})}
+        items = []
+        for repo, detail in sorted(repos.items()):
+            path = {"ci": "actions", "stale-branches": "branches"}.get(c)
+            label = f"[`{repo}`](https://github.com/{ORG}/{repo}/{path})" if path else f"`{repo}`"
+            items.append(label + (f" ({detail})" if detail else ""))
+        lines += ["", f"<details><summary><b>{title}</b>: {len(repos)}</summary>", "", ", ".join(items), "", "</details>"]
+    listed = {r: locations for r, locations in sorted(DEAD_LINKS.items()) if r in state.get("links", {})}
     if listed:
         lines += ["", "<details><summary><b>Dead links in READMEs</b></summary>", ""]
-        lines += [f"- `{r}`: " + ", ".join(urls) for r, urls in listed.items()] + ["", "</details>"]
+        for name, locations in listed.items():
+            where = ", ".join(map(str, locations)) or "see README source"
+            lines.append(f"- [{name} README](https://github.com/{ORG}/{name}#readme), source lines: {where}")
+        lines += ["", "</details>"]
     if exceptions_used:
         lines += ["", "<details><summary><b>Exceptions in force</b></summary>", ""]
-        lines += [f"- `{r}` / {c}: {why}" for (r, c), why in sorted(exceptions_used.items())] + ["", "</details>"]
+        lines += [f"- `{r}` / {c}" for r, c in sorted(exceptions_used)]
+        lines += ["", "[Reasons and expiry dates](https://github.com/source-academy/docs/blob/main/tools/org-health/health-exceptions.toml)", "", "</details>"]
     if expired:
         lines += ["", "**Expired exceptions** (the check applies again): " + ", ".join(f"`{e['repo']}` / {e['check']} (expired {e['expires']})" for e in expired)]
     lines += ["", f"{MARKER} {json.dumps(state, sort_keys=True, separators=(',', ':'))} -->"]
     return "\n".join(lines)
 
 
-def previous_state(write_token):
-    out = run_gh(["gh", "issue", "list", "--repo", REPORT_REPO, "--label", LABEL, "--state", "open",
-                  "--json", "number,body", "--limit", "1"], write_token)
-    items = json.loads(out or "[]")
-    if not items:
-        return None, None
-    body = items[0]["body"]
-    if MARKER not in body:
-        return items[0]["number"], {}
-    raw = body.split(MARKER, 1)[1].split("-->", 1)[0].strip()
-    return items[0]["number"], json.loads(raw)
+def previous_state(token):
+    issue = gh(REPORT_PATH, token)
+    require(issue["number"] == REPORT_NUMBER and issue["title"] == TITLE and issue["state"] == "open"
+            and "pull_request" not in issue and issue["user"]["login"] == "github-actions[bot]",
+            "expected the open Organisation health tracking issue")
+    body = issue["body"]
+    require(isinstance(body, str) and body.count(MARKER) == 1 and body.rstrip().endswith("-->"),
+            "missing or ambiguous report baseline")
+    before = decoded(body.split(MARKER)[1].rstrip()[:-3])
+    require(isinstance(before, dict) and not (before.keys() - CHECKS.keys()) and
+            all(isinstance(rows, dict) and all(REPO_NAME.fullmatch(name) and isinstance(detail, str)
+                                               for name, detail in rows.items()) for rows in before.values()),
+            "invalid report baseline")
+    return [a["login"] for a in issue["assignees"]], before
+
+
+def write_issue(path, method, data, token):
+    # A lost response does not mean the write failed.
+    result = subprocess.run(["gh", "api", path, "--method", method, "--input", "-"],
+                            input=json.dumps(data), capture_output=True, text=True,
+                            env=dict(os.environ, GH_TOKEN=token))
+    require(result.returncode == 0, f"failed to {method} the tracking issue; check it before retrying")
+    return decoded(result.stdout)
+
+
+def publish(assignees, body, comment, token):
+    require(token, "WRITE_TOKEN is required to publish")
+    require(len(body) <= 65536 and len(comment) <= 65536, "report exceeds the issue size limit")
+    if assignees != [DUTY_HOLDER]:
+        updated = write_issue(REPORT_PATH, "PATCH", {"assignees": [DUTY_HOLDER]}, token)
+        require([a["login"] for a in updated["assignees"]] == [DUTY_HOLDER], "duty holder assignment not confirmed")
+    # Advance the baseline only after the mention succeeds.
+    posted = write_issue(REPORT_PATH + "/comments", "POST", {"body": comment}, token)
+    require(posted["body"] == comment, "monthly comment not confirmed")
+    updated = write_issue(REPORT_PATH, "PATCH", {"body": body}, token)
+    require(updated["body"] == body, "report update not confirmed")
 
 
 def monthly_comment(state, changes, repos_total, had_before):
-    """The comment that is posted every month, quiet or not: it carries the @-mention, which is what sends the email."""
     failing = sum(len(v) for v in state.values())
-    lines = [f"@{DUTY_HOLDER} Monthly scan, {TODAY:%d %B %Y}: {repos_total} repositories, **{failing}** failing checks."]
+    lines = [f"@{DUTY_HOLDER} Monthly scan, {TODAY:%d %B %Y}: {repos_total} repositories, **{failing}** reported findings."]
     if not had_before:
-        lines.append("This is the first scan with a report to compare against: everything counts as new. The table is in the issue above.")
+        lines.append("This is the first scan; there is no prior result to compare. See the table for this baseline.")
+        if NOT_CHECKED:
+            lines.append("Some checks had no current verdict; see Not checked in the report.")
         return "\n".join(lines)
     new = {c: v["new"] for c, v in changes.items() if v["new"]}
     fixed = sum(len(v["fixed"]) for v in changes.values())
-    if not new and not fixed:
-        lines.append("Nothing changed since the last scan.")
+    first = [CHECKS[c] for c in CHECKS if c not in changes]
+    changed = sum(len(v.get("changed", [])) for v in changes.values())
+    exempted = sum(len(v.get("exempted", [])) for v in changes.values())
+    inapplicable = sum(len(v.get("inapplicable", [])) for v in changes.values())
+    if not (new or fixed or changed or exempted or inapplicable):
+        lines.append("Nothing changed in comparable results." if first or NOT_CHECKED else "Nothing changed since the last scan.")
+    if first:
+        lines.append("First measurement (no prior comparison): " + "; ".join(first) + ".")
     if new:
         lines.append("")
-        lines.append("**Newly failing:**")
-        lines += [f"- {CHECKS[c]}: " + ", ".join(f"`{r}`" for r in repos_) for c, repos_ in new.items()]
+        lines.append("**Newly reported failures:**")
+        remaining = 5
+        for check, repos in new.items():
+            sample = repos[:remaining]
+            if sample:
+                lines.append(f"- {CHECKS[check]}: " + ", ".join(f"`{name}`" for name in sample))
+                remaining -= len(sample)
+        extra = sum(map(len, new.values())) - (5 - remaining)
+        if extra:
+            lines.append(f"{extra} more in the report.")
     if fixed:
         lines.append("")
         lines.append(f"Fixed since the last scan: {fixed}.")
+    if changed:
+        lines.append(f"Findings with changed details: {changed}.")
+    if exempted:
+        lines.append(f"Newly exempted findings: {exempted}.")
+    if inapplicable:
+        lines.append(f"Findings no longer applicable to empty repositories: {inapplicable}.")
+    if NOT_CHECKED:
+        lines.append("Some checks had no current verdict; see Not checked in the report.")
     return "\n".join(lines)
 
 
@@ -450,56 +784,84 @@ def select_repos(listing):
     """The repositories that are scanned and named in the report: active (not archived) and **public**. The report
     goes to a public repository (the issue, and the job summary of a public repository's workflow), so a private or
     internal repository must never be scanned: its name and its security alerts would be published."""
-    return [r for r in listing
-            if not r["archived"] and (r.get("visibility") or ("private" if r.get("private") else "public")) == "public"]
+    require(isinstance(listing, list), "invalid organisation listing")
+    result = []
+    for r in listing:
+        require(isinstance(r, dict) and type(r.get("archived")) is bool, "invalid repository metadata")
+        if r["archived"]:
+            continue
+        if r.get("visibility") in ("private", "internal") or r.get("private") is True:
+            continue
+        require(r.get("visibility") == "public" and ("private" not in r or r["private"] is False)
+                and isinstance(r.get("name"), str) and REPO_NAME.fullmatch(r["name"]),
+                "cannot verify repository visibility")
+        require(type(r["id"]) is int and r["id"] > 0 and r["name"] not in (".", ".."), "invalid repository identity")
+        result.append(r)
+    require(len({r["name"].casefold() for r in result}) == len({r["id"] for r in result}) == len(result),
+            "duplicate repository listing")
+    return result
+
+
+def inventory(token):
+    return select_repos(gh(f"orgs/{ORG}/repos?type=public&per_page=100", token, paginate=True))
 
 
 def scan(args):
     read_token, write_token = os.environ.get("READ_TOKEN"), os.environ.get("WRITE_TOKEN")
-    repos = select_repos(gh(f"orgs/{ORG}/repos?type=sources&per_page=100", read_token, paginate=True))
-    if not repos:
-        raise ScanError("the organisation lists no repositories: check the token")
+    require(args.dry_run or (read_token and write_token), "publishing requires READ_TOKEN and WRITE_TOKEN")
+    NOT_CHECKED.clear()
+    DEAD_LINKS.clear()
+    LINK_CACHE.clear()
+    repos = inventory(read_token)
+    names = {r["name"] for r in repos}
+    require(names, "the organisation lists no active public repositories: check the token")
     active, expired = load_exceptions()
-    state, used = {c: {} for c in CHECKS}, {}
-    for repo in sorted(repos, key=lambda r: r["name"]):
-        for check, detail in scan_repo(repo, read_token).items():
-            if (repo["name"], check) in active:
-                used[(repo["name"], check)] = active[(repo["name"], check)]
-            else:
-                state[check][repo["name"]] = detail
-    number, before = previous_state(write_token)
+    expired = [e for e in expired if e["repo"] in names]
+    scanned = {r["name"]: scan_repo(r, read_token) for r in sorted(repos, key=lambda r: r["name"])}
+    def identities(repos):
+        return {(r["id"], r["name"], r["default_branch"]) for r in repos}
+    require(identities(repos) == identities(inventory(read_token)), "repository inventory changed; retry the scan")
+    assignees, before = previous_state(read_token)
     had_before = bool(before)
-    before = before or {}
-    for check in NOT_CHECKED:
+    before = {c: {n: d for n, d in rows.items() if n in names} for c, rows in before.items()}
+    state, used = {c: {} for c in CHECKS}, set()
+    for check, name in NOT_CHECKED:
         # A check that could not be made keeps its last known result: it must not read as "fixed", and the baseline
         # for the next scan must not lose it.
-        state[check] = dict(before.get(check, {}))
-    changes = {c: {"new": sorted(set(state[c]) - set(before.get(c, {}))), "fixed": sorted(set(before.get(c, {})) - set(state[c]))} for c in CHECKS}
-    if not had_before:
-        changes = {}
+        if check not in scanned[name] and name in before.get(check, {}):
+            detail = before[check][name]
+            pattern = r"[0-9]+(?:\.[0-9]+)? of [0-9]+ GB" if check == "cache" else r"[0-9]+ workflow\(s\)"
+            require(re.fullmatch(pattern, detail), "invalid last-known result")
+            scanned[name][check] = detail
+    for name, findings in scanned.items():
+        for check, detail in findings.items():
+            if (name, check) in active:
+                used.add((name, check))
+            else:
+                state[check][name] = detail
+    empty = {name for name, findings in scanned.items() if "empty" in findings}
+    changes = {}
+    for check, old in before.items():
+        now = state[check]
+        suppressed = {name for name, c in used if c == check}
+        not_applicable = empty if check in {"ci", "protection", "inactive"} else set()
+        changes[check] = {
+            "new": sorted(now.keys() - old.keys()),
+            "fixed": sorted(old.keys() - now.keys() - suppressed - not_applicable),
+            "inapplicable": sorted(old.keys() & not_applicable),
+            "exempted": sorted(old.keys() & suppressed),
+            "changed": sorted(name for name in old.keys() & now.keys() if old[name] != now[name]),
+        }
     body = render(state, used, expired, changes, len(repos))
     comment = monthly_comment(state, changes, len(repos), had_before)
-    if args.summary_file:
-        with open(args.summary_file, "a") as f:
-            f.write(body + "\n\n---\n\nThe monthly comment would read:\n\n" + comment + "\n")
     if args.dry_run:
         print(body + "\n\n--- the monthly comment ---\n" + comment)
-        return
-    env = dict(os.environ, GH_TOKEN=write_token or os.environ.get("GH_TOKEN", ""))
-    subprocess.run(["gh", "label", "create", LABEL, "--repo", REPORT_REPO, "--color", "0e8a16", "--description", "The monthly organisation scan"], capture_output=True, env=env)
-    if number is None:
-        # Created with the duty holder assigned: that sends the first email.
-        subprocess.run(["gh", "issue", "create", "--repo", REPORT_REPO, "--title", TITLE, "--label", LABEL, "--assignee", DUTY_HOLDER, "--body", body], check=True, env=env)
-        print("created the issue")
-        return
-    # The comment goes first. The baseline for the next scan is in the issue body, so it moves only after the
-    # notification has been posted: if the comment fails, the next run still sees what is new.
-    subprocess.run(["gh", "issue", "comment", str(number), "--repo", REPORT_REPO, "--body", comment], check=True, env=env)
-    subprocess.run(["gh", "issue", "edit", str(number), "--repo", REPORT_REPO, "--body", body], check=True, env=env)
-    assigned = subprocess.run(["gh", "issue", "edit", str(number), "--repo", REPORT_REPO, "--add-assignee", DUTY_HOLDER], capture_output=True, text=True, env=env)
-    if assigned.returncode != 0:
-        print(f"warning: could not assign {DUTY_HOLDER}: {assigned.stderr.strip()[:150]}", file=sys.stderr)
-    print("edited the issue and posted the monthly comment")
+    else:
+        publish(assignees, body, comment, write_token)
+        print(f"updated {REPORT_REPO}#{REPORT_NUMBER} and posted the monthly comment")
+    if args.summary_file:
+        with open(args.summary_file, "a") as f:
+            f.write(body + "\n\n---\n\n" + comment + "\n")
 
 
 def main():
@@ -509,8 +871,9 @@ def main():
     try:
         scan(ap.parse_args())
     except ScanError as e:
-        # Nothing has been written: the existing report stays as it was, and the failed run is the alarm.
-        sys.exit(f"scan failed, nothing written: {e}")
+        sys.exit(f"scan failed: {e}")
+    except (AttributeError, KeyError, TypeError, ValueError):
+        sys.exit("scan failed: malformed GitHub response or exception configuration")
 
 
 if __name__ == "__main__":

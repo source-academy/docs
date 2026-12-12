@@ -10,6 +10,12 @@
 - **Running a program**: `src/features/conductor` creates a [Conductor](./conductor) host: it starts the evaluator in a Web Worker (`createConductor.ts`, `BrowserHostPlugin.ts`), answers its requests for files and for plugins to load, and loads modules.
 - **Two builds**: the full build, with the Academy features (login, assessments), and a playground-only build, which is the one deployed to GitHub Pages (see [Deployment](./deployment)).
 
+## Checking Playground share links
+
+When changing how the Playground reads a share link, open a newly generated link and an older link from the textbook in separate tabs. Check the program in the editor, the language and the evaluator. Pasting a different `#` fragment into an already open Playground tab can leave the previous program on screen without loading a new document.
+
+Repeat the check in a fresh browser profile and in a new tab in a profile that already has Playground state. The fresh profile covers a first visit. The existing profile checks that saved editor state does not take precedence over the shared program.
+
 ## Settings that point to the other parts
 
 The directories that the frontend reads are feature flags (Settings, then Feature Flags): `directory.language.url`, `directory.plugin.url` and `directory.modules.url`. A deployment can pin them with the `REACT_APP_*_DIRECTORY_URL` variables in `.env`, so that they are the same for every user. The backend's address is also configuration, not code.

@@ -4,7 +4,7 @@
 # stops reporting it; when the date passes, the check applies again and the report says so. Keep the reasons
 # true and the dates near (a year at most): an exception is a decision that is reviewed, not a way to hide.
 #
-# Checks: licence, readme, protection, alerts, scanning, stale-prs, branches, inactive
+# Check identifiers: see README.md.
 #
 # [[exception]]
 # repo = "docs.sourceacademy.org"

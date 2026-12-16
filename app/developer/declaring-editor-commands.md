@@ -139,6 +139,6 @@ If the tab could not be opened ahead (a blocked popup), the host opens the page 
 
 ## 4. Document the commands
 
-Write a document for learners in the language's own repository, in its `docs` folder, so that its documentation workflow publishes it with the rest of the language's documentation, and link it from the welcome text of the language in `language-directory`. It describes that language's commands and names no other language. How the plugin is built, tested and tried is also that repository's to document.
+Write a document for learners in the language's own repository, in its `docs` folder, so that its documentation workflow publishes it with the rest of the language's documentation, and link it from the welcome text of the language in `language-directory`.
 
 <!-- cspell:ignore builtinconsts -->

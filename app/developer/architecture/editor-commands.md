@@ -37,7 +37,7 @@ No new field is needed: an evaluator reports its commands when it starts. The la
 
 ## The documentation
 
-- Each language repository documents its editor commands in its `docs` folder, published with its documentation. This site does not describe them.
+- Each language repository documents its editor commands in its `docs` folder, published with its documentation.
 - The welcome text of the language links to that document.
 - This repository has a learner page for the shortcuts that do not depend on a language, and a [guide to declaring editor commands](../declaring-editor-commands).
 

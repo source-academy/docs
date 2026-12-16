@@ -85,6 +85,10 @@ export default defineConfig({
               text: "Plugins and modules",
               link: "/developer/architecture/plugins-and-modules",
             },
+            {
+              text: "Editor commands",
+              link: "/developer/architecture/editor-commands",
+            },
             { text: "Deployment", link: "/developer/architecture/deployment" },
             {
               text: "A run and a submission",
@@ -105,6 +109,7 @@ export default defineConfig({
         {
           text: "Learners",
           items: [
+            { text: "Keyboard shortcuts", link: "/learner/keyboard-shortcuts" },
             { text: "Versions and names", link: "/learner/versions-and-names" },
           ],
         },

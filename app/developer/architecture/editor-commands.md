@@ -1,6 +1,6 @@
 # Editor commands
 
-**Status: the design, agreed on 16 December 2026; implementation in progress (see Phases).** It makes the keyboard shortcuts of the editor that depend on the language a feature of the language: the language declares them, implements them and documents them. Written on 16 December 2026 from the code of the `frontend`, `plugins` and `js-slang` repositories and from running the Playground in Chrome.
+**Status: the design, agreed on 16 December 2026; phases 1 to 3 are implemented, and phase 4 (a language declaring its commands itself) is not (see Phases).** It makes the keyboard shortcuts of the editor that depend on the language a feature of the language: the language declares them, implements them and documents them. Written on 16 December 2026 from the code of the `frontend`, `plugins` and `js-slang` repositories and from running the Playground in Chrome.
 
 **Scope: the editor's shortcuts only.** The REPL's keys, and the shortcuts that a tool shows in its own tab (the Stepper lists its own, which work while its tab has the focus), are not covered.
 
@@ -39,9 +39,10 @@ A new package in the `plugins` monorepo, next to the autocomplete plugin, with a
 - `id`, for example `bring-to-declaration`;
 - `title` and `description`, in plain text for learners;
 - `keys`, in an editor-neutral form, `Mod-Shift-H`, where `Mod` is Control, or Command on a Mac. A letter or digit needs `Mod`, because with Shift or Alt alone it still types a character. The host converts the keys for the editor. This keeps the contract free of Ace, in the spirit of the analysis protocol, which is already "shaped after the Language Server Protocol and does not depend on the editor", and it holds if the editor moves from Ace to Monaco ([frontend#4642](https://github.com/source-academy/frontend/issues/4642));
-- `opensPage`, true for a command whose effect can be to open a page (see the decisions).
+- `opensPage`, true for a command whose effect can be to open a page (see the decisions);
+- `opensDocumentation`, true for a command whose effect can be to open the documentation of the language at the entry for a name (see the decisions).
 
-**Running a command.** The host sends `{ commandId, code, cursor, selection }`, with positions that are 0-based as in the analysis protocol. The evaluator answers with a list of effects. The first version needs only four, which is what the three commands of today do: `moveCursor`, `select`, `highlight` and `openUrl`. Others, such as `showMessage` or `edit`, are added when a command needs them.
+**Running a command.** The host sends `{ commandId, code, cursor, selection }`, with positions that are 0-based as in the analysis protocol. The evaluator answers with a list of effects. The first version needs only four, which is what the three commands of today do: `moveCursor`, `select`, `highlight` and `openUrl`. A fifth, `openDocumentation`, with an optional name, opens the documentation of the language at the entry for the name; the host knows where the documentation is (the language directory says), so an evaluator need not ([plugins#259](https://github.com/source-academy/plugins/pull/259)). Others, such as `showMessage` or `edit`, are added when a command needs them.
 
 **Compatibility.** The old protocol maps to three commands, `bring-to-declaration`, `modify-occurrences` and `highlight-scope`, with the same default keys. An evaluator that answers the analysis requests, such as js-slang, then works without a change, and the host declares the three for it.
 
@@ -69,20 +70,21 @@ The documentation is linked from the **welcome text** of the language (or of an 
 
 ## Phases
 
-1. The contract and the mapping of the old protocol, in `plugins`, with tests that run the two together.
-2. The registry and the executor in the frontend. The three hooks, and the three keys in `EditorHotkeys.ts`, go; run and share stay.
-3. The list of shortcuts in the app, built from what the selected evaluator reports.
-4. A language repository declares its commands, documents them in its `docs` folder, and links the document from its welcome text in the language directory. js-slang is first, as its three commands exist.
+1. **Done.** The contract and the mapping of the old protocol, in `plugins`, with tests that run the two together.
+2. **Done.** The registry and the executor in the frontend. The three hooks, and the three keys in `EditorHotkeys.ts`, are gone; run and share stay.
+3. **Done.** The list of shortcuts in the app (the Shortcuts button of the Playground), built from what the selected evaluator reports, or from the mapping for one that answers the analysis requests.
+4. **Partly done.** Each language documents its commands in its `docs/specs` folder, published with its specifications, and the welcome texts in the language directory link to the documents (JavaScript §1 to §4, Python §1 to §4 and §4 Typed). Not done: a language repository declares its commands itself. js-slang and py-slang still answer the analysis requests, and the frontend maps those to the three commands. js-slang is first.
 
 ## Decisions
 
 - **A package of its own.** The analysis already lives in the autocomplete plugin, which is about completion and the syntax mode. The editor commands are a new package in `plugins` (`common`, `runner`, `web`). The analysis protocol is not changed; the mapping in "Compatibility" lets js-slang work unchanged until it declares its commands itself.
 - **Who picks the keys.** The language suggests, the host decides. A key that a core command uses is ignored. Remapping by the learner is not part of this design.
 - **Opening a page.** Today the code opens an empty tab before it waits for the evaluator, because browsers let a page open one only a moment after a key press, and it then fills in the address. `opensPage` lets the host do the same for any command.
+- **Opening the documentation.** Trying to let js-slang declare _bring to declaration_ itself showed that `opensPage` is not enough: the host would open a tab on every key press, an empty one for a variable, where today it opens one only for a name of the library or a keyword. And `openUrl` would make each language know where its documentation is published. So `openDocumentation` carries a name and no address, and `opensDocumentation` tells the host to open the tab ahead only if the name under the cursor has a page, by the rule that it uses today.
 - **How much an effect may do.** The four effects are safe because they are data. An `edit` effect, which changes the learner's code, is not part of this design: it needs thought about undo.
 
 ## What is not checked
 
-I ran the three commands in the Playground only for Python §1 (py2js, PVML, WASM, CPython) and for JavaScript §1 (the default evaluator and the stepper), calling them through the editor and not by pressing the keys. The other evaluators (the CSE machine and E-Stepper evaluators, Scheme, Java, OCaml, full Python) are not checked, and they are where a difference between evaluators of one language would show.
+Before the implementation I ran the three commands in the Playground for Python §1 (py2js, PVML, WASM, CPython) and for JavaScript §1 (the default evaluator and the stepper), calling them through the editor and not by pressing the keys. After it, I pressed the keys in Chrome on a Mac (Command) for JavaScript §1 and Python §1 only. Windows and Linux keys, other browsers and an evaluator that declares its own commands under a real host are not checked. The other evaluators (the CSE machine and E-Stepper evaluators, Scheme, Java, OCaml, full Python) are not checked, and they are where a difference between evaluators of one language would show.
 
 How the documentation is published I read in the workflow of js-slang (`deploy-docs.yml`, which publishes to `/javascript`) and in the language directory's welcome texts; I did not read py-slang's workflow, or run either.

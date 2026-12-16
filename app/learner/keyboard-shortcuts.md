@@ -13,7 +13,7 @@ These work while the editor has the keyboard focus: click in it first.
 
 The Share shortcut opens the same popover as the Share button. In it, click **Get Link**, and then the copy button.
 
-A language can add shortcuts of its own, for example for looking at a name in your program. They are described in the documentation of the language, which the welcome message in the REPL links to.
+A language can add shortcuts of its own, for example for looking at a name in your program. They are described in the documentation of the language, which the welcome message in the REPL links to. In the Playground, the **Shortcuts** button next to the Share button lists the shortcuts of the editor, including those of the language that you have selected.
 
 ## In the REPL
 

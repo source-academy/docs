@@ -6,17 +6,24 @@ The shortcuts of the Source Academy editor and REPL. On a Mac, use <kbd>Command<
 
 These work while the editor has the keyboard focus: click in it first.
 
+### In every language
+
+| Windows and Linux                                 | Mac                                                  | Action                                                                              |
+| ------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| <kbd>Shift</kbd> + <kbd>Enter</kbd>               | <kbd>Shift</kbd> + <kbd>Enter</kbd>                  | Run the program, like the Run button.                                               |
+| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Share: open the Share popover and generate the link (Playground, on a wide screen). |
+
+The Share shortcut opens the same popover as the Share button. In it, click **Get Link**, and then the copy button.
+
+### Only in some languages
+
+These look at the name under the cursor. A language has to support them, because they need its own understanding of the program. In JavaScript §1 they work. In Python §1 they do nothing: the key is not used. Other languages may differ.
+
 | Windows and Linux                                 | Mac                                                  | Action                                                                                               |
 | ------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| <kbd>Shift</kbd> + <kbd>Enter</kbd>               | <kbd>Shift</kbd> + <kbd>Enter</kbd>                  | Run the program, like the Run button.                                                                |
 | <kbd>Ctrl</kbd> + <kbd>B</kbd>                    | <kbd>Command</kbd> + <kbd>B</kbd>                    | Bring the cursor to the declaration of the name under it, or open the reference for a built-in name. |
 | <kbd>Ctrl</kbd> + <kbd>M</kbd>                    | <kbd>Command</kbd> + <kbd>M</kbd>                    | Modify all occurrences of the name under the cursor.                                                 |
 | <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> | Highlight the scope of the declaration of the name under the cursor.                                 |
-| <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | <kbd>Command</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> | Share: open the Share popover and generate the link (Playground, on a wide screen).                  |
-
-The three shortcuts that look at a name (bring, modify, highlight) work for the languages whose evaluator supports them. For the others, nothing happens.
-
-The Share shortcut opens the same popover as the Share button. In it, click **Get Link**, and then the copy button.
 
 ## In the REPL
 

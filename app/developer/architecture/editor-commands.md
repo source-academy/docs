@@ -43,8 +43,8 @@ No new field is needed: an evaluator reports its commands when it starts. The la
 
 ## Decisions
 
-- **A package of its own.** The analysis lives in the autocomplete plugin, which is about completion and the syntax mode. The editor commands are a separate package (`common`, `runner`, `web`).
-- **Who picks the keys.** The language suggests, the host decides. A key that a core command uses is ignored. Remapping by the learner is not part of this design.
-- **Opening a page.** Browsers let a page open a tab only a moment after a key press, and an evaluator answers later. So the host opens an empty tab before it asks, and fills in the address when the answer comes, or closes it. `opensPage` lets the host do that for any command.
-- **Opening the documentation.** `opensPage` is not enough for a command that usually does something else, such as moving the cursor to a declaration: the host would open a tab on every key press, an empty one for a variable. And `openUrl` would make each language know where its documentation is published. So `openDocumentation` carries a name and no address, and `opensDocumentation` tells the host to open the tab ahead only if the name under the cursor has a page of the documentation.
-- **How much an effect may do.** The effects are safe because they are data. An `edit` effect, which changes the learner's code, is not part of this design: it needs thought about undo.
+- **A package of its own,** apart from the autocomplete plugin, which is about completion and the syntax mode.
+- **The language suggests keys, the host decides.** A key that a core command uses is ignored. Remapping by the learner is out of scope.
+- **A tab ahead.** A browser lets a page open a tab only just after a key press, so the host opens an empty tab before it asks, and fills in the address when the answer comes. `opensPage` asks for it; `opensDocumentation` asks for it only if the name under the cursor has a page.
+- **`openDocumentation` carries a name, not an address,** so no language needs to know where its documentation is published.
+- **Effects are data.** None changes the learner's code; that would need a design for undo.

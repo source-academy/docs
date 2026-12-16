@@ -38,7 +38,7 @@ A new package in the `plugins` monorepo, next to the autocomplete plugin, with a
 
 - `id`, for example `bring-to-declaration`;
 - `title` and `description`, in plain text for learners;
-- `keys`, in an editor-neutral form, `Mod-Shift-H`, where `Mod` is Control, or Command on a Mac. The host converts them for the editor. This keeps the contract free of Ace, in the spirit of the analysis protocol, which is already "shaped after the Language Server Protocol and does not depend on the editor", and it holds if the editor moves from Ace to Monaco ([frontend#4642](https://github.com/source-academy/frontend/issues/4642));
+- `keys`, in an editor-neutral form, `Mod-Shift-H`, where `Mod` is Control, or Command on a Mac. A letter or digit needs `Mod`, because with Shift or Alt alone it still types a character. The host converts the keys for the editor. This keeps the contract free of Ace, in the spirit of the analysis protocol, which is already "shaped after the Language Server Protocol and does not depend on the editor", and it holds if the editor moves from Ace to Monaco ([frontend#4642](https://github.com/source-academy/frontend/issues/4642));
 - `opensPage`, true for a command whose effect can be to open a page (see the decisions).
 
 **Running a command.** The host sends `{ commandId, code, cursor, selection }`, with positions that are 0-based as in the analysis protocol. The evaluator answers with a list of effects. The first version needs only four, which is what the three commands of today do: `moveCursor`, `select`, `highlight` and `openUrl`. Others, such as `showMessage` or `edit`, are added when a command needs them.

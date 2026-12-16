@@ -1,10 +1,10 @@
-# Editor commands (proposal)
+# Editor commands
 
-**Status: a proposal. Nothing here is built.** It makes the keyboard shortcuts of the editor that depend on the language a feature of the language: the language declares them, implements them and documents them. Written on 16 December 2026 from the code of the `frontend`, `plugins` and `js-slang` repositories and from running the Playground in Chrome.
+**Status: the design, agreed on 16 December 2026; implementation in progress (see Phases).** It makes the keyboard shortcuts of the editor that depend on the language a feature of the language: the language declares them, implements them and documents them. Written on 16 December 2026 from the code of the `frontend`, `plugins` and `js-slang` repositories and from running the Playground in Chrome.
 
 **Scope: the editor's shortcuts only.** The REPL's keys, and the shortcuts that a tool shows in its own tab (the Stepper lists its own, which work while its tab has the focus), are not covered.
 
-**The principle:** Source Academy knows no language. Languages and evaluators are found in the language directory and loaded when they are needed, and so is their documentation. This design keeps to it: no page of the frontend, and no page of this site, describes the shortcuts of a language.
+**The principle:** Source Academy knows no language. Languages and evaluators are found in the language directory and loaded when they are needed, and so is their documentation. The design keeps to it: no page of the frontend, and no page of this site, describes the shortcuts of a language.
 
 ## Today
 
@@ -26,20 +26,20 @@ Three things are wrong with this:
 - **The frontend knows what the commands mean.** A language that wants a different command, such as one that explains the error at the cursor, has to change the frontend.
 - **The documentation is separate from the code.** The shortcuts were described on a wiki page that listed one that did not exist (type information), and it did not say that the three only work for some languages.
 
-## The proposal in one paragraph
+## The design in one paragraph
 
 The evaluator tells the host which editor commands it offers. The host binds exactly those, and when one is used, sends the evaluator the code and the cursor. The evaluator answers with **effects**, which are data: move the cursor, select ranges, highlight ranges, open a page. The host applies them, and builds the in-app list of shortcuts from the commands that the evaluator reported. The documentation of a language's commands is published by the language's repository, as its specifications are, and the language's welcome text links to it.
 
 ## The contract
 
-A new package in the `plugins` monorepo, next to the autocomplete plugin, with a `common` part (the types), a `runner` part (what an evaluator uses) and a `web` part (what the host uses), as the other plugins are made. An evaluator opts in by loading the runner part. Whether this is a package of its own or a more general version of the analysis protocol of `common-autocomplete` is the first thing to decide.
+A new package in the `plugins` monorepo, next to the autocomplete plugin, with a `common` part (the types), a `runner` part (what an evaluator uses) and a `web` part (what the host uses), as the other plugins are made. An evaluator opts in by loading the runner part.
 
 **A command descriptor:**
 
 - `id`, for example `bring-to-declaration`;
 - `title` and `description`, in plain text for learners;
 - `keys`, in an editor-neutral form, `Mod-Shift-H`, where `Mod` is Control, or Command on a Mac. The host converts them for the editor. This keeps the contract free of Ace, in the spirit of the analysis protocol, which is already "shaped after the Language Server Protocol and does not depend on the editor", and it holds if the editor moves from Ace to Monaco ([frontend#4642](https://github.com/source-academy/frontend/issues/4642));
-- `opensPage`, true for a command whose effect can be to open a page (see the open decisions).
+- `opensPage`, true for a command whose effect can be to open a page (see the decisions).
 
 **Running a command.** The host sends `{ commandId, code, cursor, selection }`, with positions that are 0-based as in the analysis protocol. The evaluator answers with a list of effects. The first version needs only four, which is what the three commands of today do: `moveCursor`, `select`, `highlight` and `openUrl`. Others, such as `showMessage` or `edit`, are added when a command needs them.
 
@@ -74,12 +74,12 @@ The documentation is linked from the **welcome text** of the language (or of an 
 3. The list of shortcuts in the app, built from what the selected evaluator reports.
 4. A language repository declares its commands, documents them in its `docs` folder, and links the document from its welcome text in the language directory. js-slang is first, as its three commands exist.
 
-## Open decisions
+## Decisions
 
-- **A new package, or a more general analysis protocol?** The analysis already lives in the autocomplete plugin, which is about completion and the mode of the syntax. A package of its own is cleaner; extending the existing one is less work.
-- **Who picks the keys?** The language suggests, the host decides, and a learner could remap in Settings later. Does a language get keys that the browser or Ace use?
+- **A package of its own.** The analysis already lives in the autocomplete plugin, which is about completion and the syntax mode. The editor commands are a new package in `plugins` (`common`, `runner`, `web`). The analysis protocol is not changed; the mapping in "Compatibility" lets js-slang work unchanged until it declares its commands itself.
+- **Who picks the keys.** The language suggests, the host decides. A key that a core command uses is ignored. Remapping by the learner is not part of this design.
 - **Opening a page.** Today the code opens an empty tab before it waits for the evaluator, because browsers let a page open one only a moment after a key press, and it then fills in the address. `opensPage` lets the host do the same for any command.
-- **How much an effect may do.** The four effects are safe because they are data. A later `edit` changes the learner's code, and needs thought about undo.
+- **How much an effect may do.** The four effects are safe because they are data. An `edit` effect, which changes the learner's code, is not part of this design: it needs thought about undo.
 
 ## What is not checked
 

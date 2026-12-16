@@ -86,7 +86,7 @@ export default defineConfig({
               link: "/developer/architecture/plugins-and-modules",
             },
             {
-              text: "Editor commands (proposal)",
+              text: "Editor commands",
               link: "/developer/architecture/editor-commands",
             },
             { text: "Deployment", link: "/developer/architecture/deployment" },

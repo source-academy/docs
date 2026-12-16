@@ -2,18 +2,18 @@
 
 An **editor command** is a keyboard shortcut of the editor that depends on the language: "bring me to the declaration of this name" is one. A language declares its commands, implements them, and documents them; the frontend knows no language, and binds only what an evaluator declares. This guide is for someone who is adding commands to a language. The reasons for the design are on the [Editor commands](./architecture/editor-commands) page.
 
-An evaluator that does not declare any commands offers none, unless it answers the older analysis requests of the autocomplete plugin, which the frontend maps to three commands. An evaluator that declares commands replaces that mapping.
+An evaluator that does not declare any commands offers none.
 
 ## The parts
 
-| Part                                    | Where it lives                          | What it is                                                         |
-| --------------------------------------- | --------------------------------------- | ------------------------------------------------------------------ |
-| `@sourceacademy/common-editor-commands` | `plugins`, `src/common/editor-commands` | The types, the keys and the ids of the channel and of the plugins. |
-| `@sourceacademy/runner-editor-commands` | `plugins`, `src/runner/editor-commands` | The evaluator's half: a base class that you extend.                |
-| `@sourceacademy/web-editor-commands`    | `plugins`, `src/web/editor-commands`    | The host's half. The frontend has it built in; you do not use it.  |
-| The evaluator                           | the language's own repository           | Registers your plugin and asks the host to load the web plugin.    |
-| A document for learners                 | the language's `docs/specs` folder      | Describes the commands, published with the specifications.         |
-| The welcome text                        | `language-directory`                    | Links the document.                                                |
+| Part                                    | Where it lives                          | What it is                                                           |
+| --------------------------------------- | --------------------------------------- | -------------------------------------------------------------------- |
+| `@sourceacademy/common-editor-commands` | `plugins`, `src/common/editor-commands` | The types, the keys and the ids of the channel and of the plugins.   |
+| `@sourceacademy/runner-editor-commands` | `plugins`, `src/runner/editor-commands` | The evaluator's half: a base class that you extend.                  |
+| `@sourceacademy/web-editor-commands`    | `plugins`, `src/web/editor-commands`    | The host's half. The frontend has it built in; you do not use it.    |
+| The evaluator                           | the language's own repository           | Registers your plugin and asks the host to load the web plugin.      |
+| A document for learners                 | the language's `docs` folder            | Describes the commands, published with the language's documentation. |
+| The welcome text                        | `language-directory`                    | Links the document.                                                  |
 
 ## 1. Describe the commands
 
@@ -30,7 +30,7 @@ A command is a descriptor:
 
 A key is a letter, a digit, or one of `Enter`, `Tab`, `Up`, `Down`, `Left`, `Right`, `F1` to `F12`. A letter or a digit needs `Mod`, because with `Shift` or `Alt` alone it still types a character. `isValidKey` in the common package says whether a key is valid, and the host drops a command whose keys are not.
 
-The language only suggests. The host decides, and ignores a key that one of its own commands uses (today Shift-Enter, which runs the program, and Mod-Shift-S, which opens the Share popover). Choose keys that a learner can type on any keyboard, and write them down in the document for learners.
+The language only suggests. The host decides, and ignores a key that one of its own commands uses (Shift-Enter, which runs the program, and Mod-Shift-S, which opens the Share popover). Choose keys that a learner can type on any keyboard, and write them down in the document for learners.
 
 ## 2. Implement them
 
@@ -140,9 +140,5 @@ If the tab could not be opened ahead (a blocked popup), the host opens the page 
 ## 4. Document the commands
 
 Write a document for learners in the language's own repository, in its `docs` folder, so that its documentation workflow publishes it with the rest of the language's documentation, and link it from the welcome text of the language in `language-directory`. It describes that language's commands and names no other language. How the plugin is built, tested and tried is also that repository's to document.
-
-## What is not checked
-
-This guide follows the code of `plugins` (0.0.2) and of the frontend. The sample above is shortened and I have not compiled it as it stands.
 
 <!-- cspell:ignore builtinconsts -->

@@ -61,6 +61,10 @@ export default defineConfig({
               text: "Writing a visualizer plugin",
               link: "/developer/writing-a-visualizer-plugin",
             },
+            {
+              text: "Declaring editor commands",
+              link: "/developer/declaring-editor-commands",
+            },
             { text: "Node.js version", link: "/developer/node-version" },
             {
               text: "Cleaning up comments",

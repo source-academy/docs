@@ -4,6 +4,8 @@
 
 **Scope: the editor's shortcuts only.** The REPL's keys, and the shortcuts that a tool shows in its own tab (the Stepper lists its own, which work while its tab has the focus), are not covered.
 
+**The principle:** Source Academy knows no language. Languages and evaluators are found in the language directory and loaded when they are needed, and so is their documentation. This design keeps to it: no page of the frontend, and no page of this site, describes the shortcuts of a language.
+
 ## Today
 
 Five shortcuts are bound in the editor. [`EditorHotkeys.ts`](https://github.com/source-academy/frontend/blob/main/src/commons/editor/EditorHotkeys.ts) of the frontend lists them: run, share, and three that look at the name under the cursor (bring to its declaration, modify all its occurrences, highlight its scope).
@@ -26,7 +28,7 @@ Three things are wrong with this:
 
 ## The proposal in one paragraph
 
-The evaluator tells the host which editor commands it offers. The host binds exactly those, and when one is used, sends the evaluator the code and the cursor. The evaluator answers with **effects**, which are data: move the cursor, select ranges, highlight ranges, open a page. The host applies them. The same descriptors, which are in the code of the evaluator, produce the language's documentation, and the host builds the in-app list of shortcuts from them.
+The evaluator tells the host which editor commands it offers. The host binds exactly those, and when one is used, sends the evaluator the code and the cursor. The evaluator answers with **effects**, which are data: move the cursor, select ranges, highlight ranges, open a page. The host applies them, and builds the in-app list of shortcuts from the commands that the evaluator reported. The documentation of a language's commands is published by the language's repository, as its specifications are, and the language's welcome text links to it.
 
 ## The contract
 
@@ -54,21 +56,23 @@ A new package in the `plugins` monorepo, next to the autocomplete plugin, with a
 
 ## The directory
 
-The language definition in the language directory gets an optional `editorCommands`, the same descriptors, so that the host and the documentation know the commands before an evaluator has started. This follows the plugin tabs, whose behaviour the directory also declares so that the host can show a placeholder before the plugin has loaded. The manifest is a hint, and what an evaluator reports when it runs is the truth.
+No new field is needed for the commands: an evaluator reports them when it starts, as it reports the analysis it answers today. Nothing has to know them before the evaluator runs.
 
-It is on the **language**, not on each evaluator. The directory lists several evaluators for a language (five for Python §1, for example), but in the evaluators of Python §1 and JavaScript §1 that I tried, the commands depend on the language, not on the evaluator. The runtime report is per evaluator anyway, as the analysis already is. If a language is found whose evaluators differ, an evaluator can override the manifest then.
+The documentation is linked from the **welcome text** of the language (or of an evaluator) in the language directory. It is the place for it: it is already written per language and per evaluator, it is shown where a learner starts, and it already links to documents that the language's repository deploys. The welcome text of Python §1, for example, links to the Python Style Guide on `docs.sourceacademy.org/python`.
 
 ## The documentation
 
-- **Each language repository generates its commands page from the descriptors** that its evaluator exports, and publishes it with its other documentation (js-slang under `/javascript`, py-slang under `/python`). The documentation cannot disagree with the code. js-slang already works this way for its autocomplete data: it regenerates the builtins, and CI fails when they are out of date.
-- **This repository** keeps the learner page for the shortcuts that do not depend on a language, and links to each language's page. Later, the build could read the directory and list the commands of every language.
+- **Each language repository documents its editor commands in its `docs` folder,** next to its specifications (`docs/specs` in js-slang and in py-slang), and its documentation workflow publishes the document with the specifications: js-slang's to `/javascript` and py-slang's to `/python` of `docs.sourceacademy.org`. The Python Style Guide is the existing example of a document beside the specifications that a welcome text links to.
+- **The welcome text of the language links to it.** A learner of one language sees the documentation of that language only.
+- **The format is the one the repository's pipeline already produces.** The specifications are LaTeX built into PDF, and js-slang also has Markdown pages. A document can be written by hand, or generated from the descriptors that the evaluator exports, so that it cannot disagree with the code. js-slang already works this way for its autocomplete data: it regenerates the builtins, and CI fails when they are out of date. Each repository decides.
+- **This repository** has a learner page for the shortcuts that do not depend on a language. It names no language and links to none; it says that a language's own shortcuts are in the language's documentation, which the welcome message links to.
 
 ## Phases
 
 1. The contract and the mapping of the old protocol, in `plugins`, with tests that run the two together.
 2. The registry and the executor in the frontend. The three hooks, and the three keys in `EditorHotkeys.ts`, go; run and share stay.
-3. The `editorCommands` field in the language directory, and the list of shortcuts in the app.
-4. A language repository declares its own commands and generates its page, js-slang first.
+3. The list of shortcuts in the app, built from what the selected evaluator reports.
+4. A language repository declares its commands, documents them in its `docs` folder, and links the document from its welcome text in the language directory. js-slang is first, as its three commands exist.
 
 ## Open decisions
 
@@ -80,3 +84,5 @@ It is on the **language**, not on each evaluator. The directory lists several ev
 ## What is not checked
 
 I ran the three commands in the Playground only for Python §1 (py2js, PVML, WASM, CPython) and for JavaScript §1 (the default evaluator and the stepper), calling them through the editor and not by pressing the keys. The other evaluators (the CSE machine and E-Stepper evaluators, Scheme, Java, OCaml, full Python) are not checked, and they are where a difference between evaluators of one language would show.
+
+How the documentation is published I read in the workflow of js-slang (`deploy-docs.yml`, which publishes to `/javascript`) and in the language directory's welcome texts; I did not read py-slang's workflow, or run either.

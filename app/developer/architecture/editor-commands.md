@@ -33,14 +33,13 @@ A package in the `plugins` monorepo, next to the autocomplete plugin, with a `co
 
 ## The directory
 
-No new field is needed for the commands: an evaluator reports them when it starts. The language directory holds what the frontend needs of a language's documentation: the address of the documentation, which the host uses to open a page for a name, and the **welcome text**, which links the document that describes the language's commands. The welcome text is already written per language and per evaluator, and it is shown where a learner starts.
+No new field is needed: an evaluator reports its commands when it starts. The language directory gives the frontend the address of a language's documentation, and the welcome text that links the document on its commands.
 
 ## The documentation
 
-- **Each language repository documents its editor commands in its `docs` folder,** and its documentation workflow publishes the document with the rest of the language's documentation. What the commands are, how they are implemented and how to try them is that repository's business, and this site does not describe it.
-- **The welcome text of the language links to it.** A learner of one language sees the documentation of that language only.
-- **The format is the one the repository's pipeline already produces.** A document can be written by hand, or generated from the descriptors that the evaluator exports, so that it cannot disagree with the code. Each repository decides.
-- **This repository** has a learner page for the shortcuts that do not depend on a language, and a [guide to declaring editor commands](../declaring-editor-commands) that is the same for every language. Neither names a language.
+- Each language repository documents its editor commands in its `docs` folder, published with its documentation. This site does not describe them.
+- The welcome text of the language links to that document.
+- This repository has a learner page for the shortcuts that do not depend on a language, and a [guide to declaring editor commands](../declaring-editor-commands).
 
 ## Decisions
 

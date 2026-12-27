@@ -22,5 +22,8 @@
     "typescript": "^6.0.2",
     "vitepress": "2.0.0-alpha.17",
     "vue": "^3.5.30"
+  },
+  "resolutions": {
+    "node-gyp": "^13.2.0"
   }
 }

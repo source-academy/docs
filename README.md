@@ -33,6 +33,16 @@ The pages are the Markdown files under `app/`: `app/developer/` is `/developer/`
 
 A link checker ([lychee](https://github.com/lycheeverse/lychee), configured in `lychee.toml`) runs on every pull request, and every Monday, over the built site and this README (`.github/workflows/links.yml`). A run that finds a dead link fails; the sites that refuse automated clients (403 and 429) are not counted as dead. The READMEs of the organisation's other repositories are checked by the monthly scan (`tools/org-health`).
 
+## Claude Code skill (maintainers)
+
+`skills/comment-cleanup` wraps the [comment cleanup guide](app/developer/comment-cleanup.md) for Claude Code. To install it, from the root of your checkout of this repository:
+
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD/skills/comment-cleanup" ~/.claude/skills/comment-cleanup
+```
+
+Then, in Claude Code, run `/comment-cleanup <repository path> <file or folder>`.
+
 ## Scripts
 
 | Command           | Description                  |

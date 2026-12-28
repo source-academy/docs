@@ -15,7 +15,7 @@ How to contribute to Source Academy, in any of its repositories. This is the pag
 - **A pull request is required** to change the default branch of a repository, and force pushes and deletion of the branch are blocked. The repositories that only hold built output (the deployment repositories, such as `docs.sourceacademy.org`) are written by workflows instead.
 - **Most repositories require one approving review**, and some require passing checks (for example the tests, the linter or the build). The checks that a repository requires are listed in its branch protection or ruleset, and you see them at the bottom of the pull request.
 - **Merged branches are deleted** automatically.
-- **Dependencies** are updated by Dependabot pull requests. Reviewing one is a good first contribution: read what changed, and check that the checks pass.
+- **Dependencies** are updated by pull requests from Renovate, and from Dependabot for security updates. Reviewing one is a good first contribution: read what changed, and check that the checks pass.
 
 ## Conventions that apply everywhere
 
@@ -30,6 +30,10 @@ Do not open a public issue. Use GitHub's private vulnerability reporting, as des
 ## Behaviour
 
 Everyone who takes part in the project is expected to follow the [code of conduct](https://github.com/source-academy/.github/blob/main/CODE_OF_CONDUCT.md).
+
+## For maintainers: keeping the organisation healthy
+
+The maintenance duty holder is [@martin-henz](https://github.com/martin-henz). What the duty involves is on the [Keeping the organisation healthy](./keeping-the-organisation-healthy) page.
 
 ## For maintainers: a new repository
 

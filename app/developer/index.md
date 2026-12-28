@@ -4,6 +4,7 @@ For people who build and maintain Source Academy.
 
 - [Architecture](./architecture/): how the frontend, backend, grader, Conductor, the directories, the evaluators and the plugins fit together.
 - [Contributing](./contributing): how to propose and make a change in any repository.
+- [Keeping the organisation healthy](./keeping-the-organisation-healthy): the monthly look and the pre-semester checklist.
 - [Writing a visualizer plugin](./writing-a-visualizer-plugin): how to make a tool that shows a program's execution in the workspace.
 - [Declaring editor commands](./declaring-editor-commands): how a language adds keyboard shortcuts to the editor.
 - [Node.js version](./node-version): the one Node.js version used across the repositories.

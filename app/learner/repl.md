@@ -52,3 +52,5 @@ If the REPL no longer responds after an error, press **Run** to start a new sess
 ## Differences from Python's own REPL
 
 Python finds an undeclared name only when it reaches it, so in Python the first example under [Errors](#errors) would set `x` to `0` before reporting the error. In Source Academy, the whole entry is rejected.
+
+The exception is **Python Full**, which runs real Python and behaves as Python does here: the entry runs up to the undeclared name, and what it did before stays done.

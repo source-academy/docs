@@ -19,6 +19,16 @@ Other repositories contain language implementations that are not in the language
 - For a tool, the evaluator's side of the plugin: the `runner-*` package, whose base class turns the evaluator's steps into messages on the plugin's channel. See [Writing a visualizer plugin](../writing-a-visualizer-plugin).
 - Support for modules, through the Conductor module interface.
 
+## Behaviour in the REPL
+
+Every evaluator that the REPL can use is expected to behave as [The REPL](../../learner/repl) describes:
+
+- A session starts with a run, which the host starts in a new evaluator. `evaluateChunk` then runs each entry on the state of the program and of the earlier entries, without running them again.
+- An entry with an error that is found before running leaves the state unchanged.
+- After a runtime error, the evaluator accepts further entries, and keeps the changes made before the error.
+
+An evaluator that behaves differently has a bug.
+
 ## Two copies of an evaluator
 
 The browser loads an evaluator from its GitHub Pages site. The grader keeps a vendored copy (see [Grader](./grader)). A fix to an evaluator reaches grading only when the copy is updated.

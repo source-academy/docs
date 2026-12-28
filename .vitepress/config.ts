@@ -113,6 +113,7 @@ export default defineConfig({
         {
           text: "Learners",
           items: [
+            { text: "The REPL", link: "/learner/repl" },
             { text: "Keyboard shortcuts", link: "/learner/keyboard-shortcuts" },
             { text: "Versions and names", link: "/learner/versions-and-names" },
           ],

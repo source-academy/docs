@@ -17,6 +17,8 @@ A language can add shortcuts of its own, for example for looking at a name in yo
 
 ## In the REPL
 
+For what an entry can use and what an error leaves behind, see [The REPL](./repl).
+
 | Key                                 | Action                                                                                                                                               |
 | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | <kbd>Shift</kbd> + <kbd>Enter</kbd> | Run what you typed.                                                                                                                                  |

@@ -346,7 +346,10 @@ def link_response(url, method, timeout):
     host = parts.hostname.encode("idna").decode("ascii")
     path = urllib.parse.urlunsplit(("", "", parts.path or "/", parts.query, ""))
     for family, kind, proto, _, address in public_addresses(host, port):
-        context = ssl.create_default_context() if parts.scheme == "https" else None
+        context = None
+        if parts.scheme == "https":
+            context = ssl.create_default_context()
+            context.minimum_version = ssl.TLSVersion.TLSv1_2
         conn = (http.client.HTTPSConnection(host, port, context=context) if context
                 else http.client.HTTPConnection(host, port))
         try:

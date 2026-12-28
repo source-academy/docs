@@ -73,10 +73,6 @@ export default defineConfig({
           ],
         },
         {
-          text: "Repositories",
-          items: [{ text: "py-slang", link: "/developer/py-slang" }],
-        },
-        {
           text: "Architecture",
           items: [
             { text: "Overview", link: "/developer/architecture/" },

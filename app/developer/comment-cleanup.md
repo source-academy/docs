@@ -12,7 +12,7 @@ It applies to every Source Academy repository. Each repository's `AGENTS.md` has
 
 ## When there is no `AGENTS.md`
 
-Not every repository has one yet (this documentation repository does not). Then use these defaults, and say in the pull request which you used:
+Not every repository has one yet. Then use these defaults, and say in the pull request which you used:
 
 - **Generated files** are those whose first lines say so, those in `.gitignore`, and those that `.gitattributes` marks `linguist-generated`. When in doubt, ask in the issue.
 - **Checks** are the scripts of `package.json` (format, lint, test, build), or the commands in the README.

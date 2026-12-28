@@ -58,6 +58,10 @@ export default defineConfig({
           items: [
             { text: "Contributing", link: "/developer/contributing" },
             {
+              text: "Keeping the organisation healthy",
+              link: "/developer/keeping-the-organisation-healthy",
+            },
+            {
               text: "Writing a visualizer plugin",
               link: "/developer/writing-a-visualizer-plugin",
             },

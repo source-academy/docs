@@ -88,7 +88,7 @@ An exception is a decision that is reviewed, not a way to hide a problem.
 ## Who looks at it
 
 The duty holder reads the issue once a month (about ten minutes) and does nothing when it is quiet.
-**Duty holder: @martin-henz** (since 27 November 2026). To hand over, change this line and `DUTY_HOLDER` in `scan.py`. App ownership is separate.
+**Duty holder: @martin-henz** (since 27 November 2026). To hand over, follow [Keeping the organisation healthy](https://docs.sourceacademy.org/developer/keeping-the-organisation-healthy#duty-holder). App ownership is separate.
 
 ## The GitHub App
 

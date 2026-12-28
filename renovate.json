@@ -1,10 +1,5 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "github>source-academy/.github"
-  ],
-  "enabledManagers": [
-    "npm",
-    "github-actions"
-  ]
+  "extends": ["github>source-academy/.github"],
+  "enabledManagers": ["npm", "github-actions"]
 }

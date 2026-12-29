@@ -1,7 +1,7 @@
 # Builds the site and publishes it at https://docs.sourceacademy.org/developer/, /educator/ and /learner/ (docs#79).
 #
 # docs.sourceacademy.org is the deployment repository source-academy/docs.sourceacademy.org. Each source repository
-# publishes into folders of its own (js-slang into /javascript, py-slang into /python) with a deploy key and
+# publishes into folders of its own (js-slang into /javascript, py-slang into /python, scm-slang into /scheme) with a deploy key and
 # keep_files, so that the publishers do not overwrite each other. This repository publishes the folders developer,
 # educator and learner at the root, its files in docs-assets, and the landing page (the root index.html). js-slang used
 # to publish a redirect as the root index.html; it no longer does (source-academy/js-slang).

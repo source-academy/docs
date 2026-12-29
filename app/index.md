@@ -18,6 +18,10 @@ hero:
 <strong>Python</strong>
 <span>The Python sublanguages (§1 to §4): specifications and documentation.</span>
 </a>
+<a class="landing-card" href="/scheme/" target="_self">
+<strong>Scheme</strong>
+<span>The Scheme sublanguages (§1 to §4) and Full Scheme: specifications.</span>
+</a>
 </div>
 
 ## Libraries

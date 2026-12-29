@@ -97,6 +97,7 @@ export default defineConfig({
               text: "Editor commands",
               link: "/developer/architecture/editor-commands",
             },
+            { text: "Textbooks", link: "/developer/architecture/textbooks" },
             { text: "Deployment", link: "/developer/architecture/deployment" },
             {
               text: "A run and a submission",

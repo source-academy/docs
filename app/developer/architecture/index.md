@@ -69,6 +69,7 @@ A learner's browser runs the **frontend**. The frontend knows no language and no
 | [Conductor](./conductor)                     | The protocol between a host and a runner, and the code that implements it                        | [`conductor`](https://github.com/source-academy/conductor)                                                                                                                                                                                                                                                   |
 | [Evaluators](./evaluators)                   | One implementation per language                                                                  | [`js-slang`](https://github.com/source-academy/js-slang), [`py-slang`](https://github.com/source-academy/py-slang), [`scm-slang`](https://github.com/source-academy/scm-slang), [`java-slang`](https://github.com/source-academy/java-slang), [`ocaml-slang`](https://github.com/source-academy/ocaml-slang) |
 | [Plugins and modules](./plugins-and-modules) | Tools that show a run, and libraries that a program imports                                      | [`plugins`](https://github.com/source-academy/plugins), [`modules`](https://github.com/source-academy/modules)                                                                                                                                                                                               |
+| [Textbooks](./textbooks)                     | SICP JS and SICPy: how they are published and how the frontend reads them                        | [`sicp`](https://github.com/source-academy/sicp)                                                                                                                                                                                                                                                             |
 | [Deployment](./deployment)                   | Where the parts run                                                                              | [`backend`](https://github.com/source-academy/backend) (`deployment/`), GitHub Pages                                                                                                                                                                                                                         |
 
 Two paths cross all of these: [a run in the workspace, and a submission](./run-and-submission).
@@ -106,5 +107,6 @@ A **plugin** is how a tool joins a run. The Stepper, the E-Stepper, the Data Vis
 - [Conductor](./conductor)
 - [Evaluators](./evaluators)
 - [Plugins and modules](./plugins-and-modules)
+- [Textbooks](./textbooks)
 - [Deployment](./deployment)
 - [A run in the workspace, and a submission](./run-and-submission)

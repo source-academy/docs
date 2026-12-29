@@ -82,6 +82,8 @@ export default defineConfig({
     "serverside",
     "showsolution",
     "SICP",
+    "sicpjs",
+    "sicpy",
     "sidequest",
     "SIGCSE",
     "SIGPLAN",

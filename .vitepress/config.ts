@@ -87,6 +87,10 @@ export default defineConfig({
               text: "Directories",
               link: "/developer/architecture/directories",
             },
+            {
+              text: "Course languages",
+              link: "/developer/architecture/course-languages",
+            },
             { text: "Conductor", link: "/developer/architecture/conductor" },
             { text: "Evaluators", link: "/developer/architecture/evaluators" },
             {
@@ -110,6 +114,7 @@ export default defineConfig({
         {
           text: "Educators",
           items: [
+            { text: "Languages of your course", link: "/educator/languages" },
             { text: "Assessment configuration", link: "/educator/assessment/" },
           ],
         },

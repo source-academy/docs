@@ -81,6 +81,7 @@ export default defineConfig({
         {
           text: "Architecture",
           items: [
+            { text: "Design documents", link: "/developer/design-documents" },
             { text: "Overview", link: "/developer/architecture/" },
             { text: "Frontend", link: "/developer/architecture/frontend" },
             { text: "Backend", link: "/developer/architecture/backend" },

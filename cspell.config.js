@@ -23,6 +23,7 @@ export default defineConfig({
   dictionaries: ["softwareTerms", "companies", "misc", "filetypes"],
   words: [
     "rsbuild",
+    "subcomponents",
     "Behaviour",
     "minmax",
     "organisation",

@@ -26,3 +26,5 @@ The plugins are in [`language-directory`](https://github.com/source-academy/lang
 ## Using a directory
 
 The frontend bundles a copy of the language and plugin directories at a pinned tag (`@sourceacademy/language-directory` in its `package.json`, one dependency for both) and reads the published files at run time. The directory can be imported as a package (bundled at build time, with the caution to pin a commit or tag; the plugins alone from `language-directory/dist/plugins.js`, which loads no language data), fetched as JSON at run time (`directory.json` for the languages, `plugins.json` for the plugins), or imported from its `index.js` as an external dependency. The README of `language-directory` describes the ways and how to test a change locally (`yarn start`, then set the feature flag to the local URL).
+
+The directories say what exists. What the users of a course can choose out of them is set per course: see [Course languages](./course-languages).

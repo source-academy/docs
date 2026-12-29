@@ -104,6 +104,7 @@ A **plugin** is how a tool joins a run. The Stepper, the E-Stepper, the Data Vis
 - [Backend](./backend)
 - [Grader](./grader)
 - [Directories](./directories)
+- [Course languages](./course-languages)
 - [Conductor](./conductor)
 - [Evaluators](./evaluators)
 - [Plugins and modules](./plugins-and-modules)

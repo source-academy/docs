@@ -13,6 +13,8 @@ Use the scripts in `package.json`. The repository uses Yarn 4 (`corepack enable`
 - How to work on one repository's code is documented in that repository's `docs/` folder. This site is for how the repositories fit together and for readers outside any one of them: contributors to any repository, educators and learners.
 - Other repositories publish their documentation into folders of the `docs.sourceacademy.org` repository, not into this one: do not put their pages here.
 
+- Names: say "Source Academy" for the system, and "the backend" and "the frontend" for its parts; "Cadet" is a version and a name in code (`app/learner/versions-and-names.md`).
+
 ## Comments
 
 - Write no comment by default. Add one only to say why: a constraint, a non-obvious decision, a workaround, an invariant, or a trap.

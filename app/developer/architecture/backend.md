@@ -8,7 +8,7 @@
 - **Courses and assessments**: courses, assessment configurations, assessments, questions, answers and submissions (`lib/cadet/courses`, `lib/cadet/assessments`). An assessment is created in the admin interface or **uploaded as an XML file** (`Cadet.Updater.XMLParser`, called from the admin assessments controller); the XML format is the one used by the CS1101S assessment repository.
 - **Grading**: when a submission is made, the backend queues autograding jobs; see [Grader](./grader) and [A run and a submission](./run-and-submission). Staff then grade manually in the frontend's grading screens.
 - **Other features**: notifications, the leaderboard and incentives (achievements), stories, teams, the AI chat assistants and generated comments (`lib/cadet/chatbot`, `lib/cadet/ai_comments`), and registration of remote-execution devices (`lib/cadet/devices`, with MQTT for EV3 robots).
-- **The API**: Phoenix controllers under `lib/cadet_web`, with a Swagger description served at `/swagger` in development.
+- **The API**: Phoenix controllers under `lib/cadet_web`, described in the [API reference](../backend-api).
 
 ## Background jobs
 

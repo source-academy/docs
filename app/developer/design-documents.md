@@ -42,6 +42,6 @@ Where the designs and plans of Source Academy are, and how far each one has got.
 ## Writing a design document
 
 - A design for one repository stays in that repository, as a file in `docs/` or as an issue.
-- A design that spans several repositories can be an issue in the repository that does most of the work, or a file in [`plans/`](https://github.com/source-academy/docs/tree/main/plans) of the documentation repository. A file there that is superseded moves to `archive/`.
-- Start from the [template](https://github.com/source-academy/docs/blob/main/plans/template.md): the goal, the decisions and the open questions, with a status at the top.
+- A design that spans several repositories can be an issue in the repository that does most of the work, or a file in `plans/` of the documentation repository. A file there that is superseded moves to `archive/`.
+- Start from the template, `plans/template.md` in the documentation repository: the goal, the decisions and the open questions, with a status at the top.
 - Add a row to this page, and change its status when the work moves on.

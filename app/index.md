@@ -5,6 +5,8 @@ hero:
   tagline: The languages of Source Academy, and documentation for the people who build it.
 ---
 
+[Source Academy](https://sourceacademy.org) is an online experiential environment for computational thinking, originally developed for courses that use the book [_Structure and Interpretation of Computer Programs, JavaScript Edition_](https://sourceacademy.org/sicpjs/index) (SICP JS), supporting a wide range of programming languages and pedagogical approaches.
+
 ## Source Academy languages
 
 <div class="landing-grid">

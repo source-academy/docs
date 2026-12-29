@@ -37,8 +37,7 @@ A version keeps its name until the next one is named. 2019 and 2021 had a leader
 - the Elixir application `:cadet` and the `Cadet.*` modules, and the Mix tasks such as `mix cadet.token`;
 - the backend configuration file `cadet.exs` (`/etc/cadet.exs` on a server);
 - the frontend's old repository name `cadet-frontend`, which GitHub redirects, and the Sentry project of the same name;
-- the `--cadet-color-*` CSS variables in the frontend;
-- the title of the backend's API description.
+- the `--cadet-color-*` CSS variables in the frontend.
 
 If you read "cadet" in code or in an old document, it means the Source Academy backend (or the whole system, as it was in 2018).
 

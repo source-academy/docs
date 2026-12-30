@@ -23,7 +23,7 @@ These are not in the [language directory](./architecture/directories), so a cour
 ## Programs on robots and microcontrollers
 
 - [`ev3-source`](https://github.com/source-academy/ev3-source): the system image for LEGO Mindstorms EV3 robots. Its [guide](https://source-academy.github.io/ev3-source/) says how to install it and connect a robot to Source Academy.
-- [`sinter`](https://github.com/source-academy/sinter): a virtual machine for compiled JavaScript programs on microcontrollers, with a [web demo](https://source-academy.github.io/sinter/) and [implementation notes](https://github.com/source-academy/sinter/blob/main/vm/docs/impl.md).
+- [`sinter`](https://github.com/source-academy/sinter): a virtual machine for compiled JavaScript programs on microcontrollers, with a [web demo](https://source-academy.github.io/sinter/), [implementation notes](https://github.com/source-academy/sinter/blob/main/vm/docs/impl.md), and the specifications of its [virtual machine language](https://github.com/source-academy/sinter/blob/main/docs/svml-specification.md) and [instruction set](https://github.com/source-academy/sinter/blob/main/docs/svml-instruction-set.md).
 - [`pynter`](https://github.com/source-academy/pynter): the same for Python §3, with a [web demo](https://source-academy.github.io/pynter/) and a [developer guide](https://github.com/source-academy/pynter/blob/main/docs/development.md).
 
 ## Libraries and examples

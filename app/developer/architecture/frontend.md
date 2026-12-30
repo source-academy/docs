@@ -20,4 +20,4 @@ The frontend is being arranged so that it knows no tool and no language (see [fr
 
 ## Where to read more
 
-The repository's README (setup, environment variables, the Knip dead-code check) and its [wiki](https://github.com/source-academy/frontend/wiki).
+The repository's README (set-up) and [`docs/`](https://github.com/source-academy/frontend/tree/main/docs) (environment variables, the source layout, the game engine and other larger features).

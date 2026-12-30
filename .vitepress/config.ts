@@ -36,6 +36,11 @@ export default defineConfig({
           { text: "JavaScript", link: "/javascript/", target: "_self" },
           { text: "Python", link: "/python/", target: "_self" },
           { text: "Scheme", link: "/scheme/", target: "_self" },
+          { text: "OCaml", link: "/ocaml/", target: "_self" },
+          {
+            text: "All languages and tools",
+            link: "/developer/languages-and-tools",
+          },
         ],
       },
       {
@@ -58,6 +63,10 @@ export default defineConfig({
           text: "Developers",
           items: [
             { text: "Contributing", link: "/developer/contributing" },
+            {
+              text: "Languages and tools",
+              link: "/developer/languages-and-tools",
+            },
             { text: "The backend API", link: "/developer/backend-api" },
             {
               text: "Keeping the organisation healthy",

@@ -12,7 +12,7 @@ hero:
 <div class="landing-grid">
 <a class="landing-card" href="/javascript/" target="_self">
 <strong>JavaScript</strong>
-<span>The Source sublanguages of JavaScript (§1 to §4) used in SICP JS: specifications and documentation of the libraries.</span>
+<span>The sublanguages of JavaScript (§1 to §4) used in SICP JS: specifications and documentation of the libraries.</span>
 </a>
 <a class="landing-card" href="/python/" target="_self">
 <strong>Python</strong>
@@ -21,6 +21,14 @@ hero:
 <a class="landing-card" href="/scheme/" target="_self">
 <strong>Scheme</strong>
 <span>The Scheme sublanguages (§1 to §4) and Full Scheme: specifications.</span>
+</a>
+<a class="landing-card" href="/ocaml/" target="_self">
+<strong>OCaml</strong>
+<span>OCaml with Menhir and ocamllex in the browser.</span>
+</a>
+<a class="landing-card" href="/developer/languages-and-tools">
+<strong>All languages and tools</strong>
+<span>Java, C, Pie, Go, programs on robots and microcontrollers, and more.</span>
 </a>
 </div>
 

@@ -134,6 +134,7 @@ export default defineConfig({
           items: [
             { text: "Languages of your course", link: "/educator/languages" },
             { text: "Assessment configuration", link: "/educator/assessment/" },
+            { text: "Achievements", link: "/educator/achievements" },
           ],
         },
       ],

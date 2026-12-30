@@ -1,6 +1,6 @@
 # Plugins and modules
 
-Two ways to extend what a program can do or show: **plugins** show a run, and **modules** give a program libraries to import. Checked against the repositories on 28 November 2026.
+Two ways to extend what a program can do or show: **plugins** show a run, and **modules** give a program libraries to import. Checked against the repositories on 30 December 2026.
 
 ## Plugins
 

@@ -1,6 +1,6 @@
 # Deployment
 
-Where each part runs. Checked against the backend's `deployment/` folder and the repositories' workflows on 28 November 2026; what is not recorded in a repository is marked as such.
+Where each part runs. Checked against the backend's `deployment/` folder and the repositories' workflows on 30 December 2026; what is not recorded in a repository is marked as such.
 
 ## The backend: AWS, described in Terraform
 
@@ -19,8 +19,8 @@ An API server runs the backend as a **release**: the workflow `cd.yml` builds it
 Most of the rest is static files on GitHub Pages, each built by its own repository's workflow:
 
 - the **directories** (`language-directory`, which has the languages and the plugins, and the plugin directory file of `plugins`) and the **modules** (`modules`);
-- the **evaluators** (js-slang, py-slang, scm-slang, java-slang, ocaml-slang) and the **plugin bundles** (`plugins`);
-- the playground-only build of the **frontend**, at <https://source-academy.github.io>;
+- the **evaluators** (js-slang, py-slang, scm-slang, java-slang, ocaml-slang, c-slang) and the **plugin bundles** (`plugins`);
+- the playground-only build of the **frontend**, at <https://sourceacademy.org> (the frontend publishes into the deployment repository `sourceacademy.org`);
 - the documentation sites: <https://docs.sourceacademy.org> (this repository publishes into the deployment repository `docs.sourceacademy.org`, as js-slang and py-slang do) and <https://about.sourceacademy.org> (the `about` repository).
 
 ## The full frontend
@@ -29,4 +29,4 @@ The build with login and assessments, for Source Academy @ NUS and for other ins
 
 ## Running your own
 
-The README of the frontend covers a local playground and a local Source Academy @ NUS; the backend README covers a local backend and the manual deployment on a Linux server. A complete guide to a deployment of one's own ("Source Academy @ X") is in the `about` repository, [`deployment`](https://github.com/source-academy/about/tree/master/deployment).
+The README of the frontend covers a local playground and a local Source Academy @ NUS; the backend README covers a local backend and the manual deployment on a Linux server. A complete guide to a deployment of one's own ("Source Academy @ X") is in the `about` repository, [`deployment`](https://github.com/source-academy/about/tree/main/deployment).

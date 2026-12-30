@@ -1,6 +1,6 @@
 # Backend
 
-[`backend`](https://github.com/source-academy/backend) (the application is called **Cadet**) is the server of Source Academy @ NUS and of any deployment that has accounts, courses and assessments. Elixir, Phoenix and PostgreSQL; Ecto for the database and Oban for background jobs. Checked against the repository on 28 November 2026.
+[`backend`](https://github.com/source-academy/backend) (the application is called **Cadet**) is the server of Source Academy @ NUS and of any deployment that has accounts, courses and assessments. Elixir, Phoenix and PostgreSQL; Ecto for the database and Oban for background jobs. Checked against the repository on 30 December 2026.
 
 ## What it does
 

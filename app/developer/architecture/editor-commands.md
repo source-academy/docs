@@ -6,7 +6,7 @@ An editor command is a keyboard shortcut of the editor that depends on the langu
 
 ## The design in one paragraph
 
-The evaluator tells the host which editor commands it offers. The host binds exactly those, and when one is used, sends the evaluator the code and the cursor. The evaluator answers with **effects**, which are data: move the cursor, select ranges, highlight ranges, open a page. The host applies them, and builds the in-app list of shortcuts from the commands that the evaluator reported. The documentation of a language's commands is published by the language's repository, and the language's welcome text links to it.
+The evaluator tells the host which editor commands it offers. The host binds exactly those, and when one is used, sends the evaluator the code and the cursor. The evaluator answers with **effects**, which are data: move the cursor, select ranges, highlight ranges, open a page. The host applies them. The documentation of a language's commands is published by the language's repository, and the language's welcome text gives their keys and links to it.
 
 ## The contract
 
@@ -29,7 +29,7 @@ A package in the `plugins` monorepo, next to the autocomplete plugin, with a `co
 - **A registry for the selected evaluator.** It binds the evaluator's commands in the editor and removes them when another evaluator is selected. A command that a language does not have is **not bound**, so its key keeps the meaning that Ace or the browser gives it.
 - **One generic executor** applies the effects. It drops an answer if the code, the cursor, the editor session or the evaluator has changed since the question.
 - **Core keys stay in the frontend.** Run and share, the setting for Vim and Emacs keys, and Ace's own shortcuts do not depend on a language. A key that a language asks for and a core key already uses is ignored, with a warning in the console.
-- **A list of shortcuts in the app** (the Shortcuts button of the Playground), made from the core list and the commands of the selected evaluator, so that what is shown is what is bound.
+- **No list of shortcuts in the app.** The language's welcome text gives the keys and links the document on its commands.
 
 ## The directory
 

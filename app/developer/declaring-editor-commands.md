@@ -22,7 +22,7 @@ A command is a descriptor:
 | Field                | Meaning                                                                                                                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `id`                 | Identifies the command among yours, for example `bring-to-declaration`.                                                                                                             |
-| `title`              | A short name, in plain text for learners. The Shortcuts list of the Playground shows it.                                                                                            |
+| `title`              | A short name, in plain text for learners. The Playground does not show it at present.                                                                                               |
 | `description`        | What the command does, in plain text for learners.                                                                                                                                  |
 | `keys`               | The keys that you suggest, in an editor-neutral form: modifiers `Mod` (Control, or Command on a Mac), `Shift` and `Alt`, in that order, then one key, joined by `-`: `Mod-Shift-H`. |
 | `opensPage`          | `true` if an effect of the command can be to open a page (see below).                                                                                                               |
@@ -133,12 +133,11 @@ If the tab could not be opened ahead (a blocked popup), the host opens the page 
 ## 3. What the host does for you
 
 - Binds a command as `language:<id>`, for the selected evaluator only, and removes it when another evaluator is selected or the editor goes.
-- Lists it in the **Shortcuts** button of the Playground, with its title, description and keys for the learner's platform.
 - Passes the code, the cursor and the selection of the editor as they were when the key was pressed. If the learner has changed the code or the cursor by the time that the answer comes, or the editor has gone, the answer is dropped.
 - Warns in the browser console, and changes nothing, if a command fails.
 
 ## 4. Document the commands
 
-Write a document for learners in the language's own repository, in its `docs` folder, so that its documentation workflow publishes it with the rest of the language's documentation, and link it from the welcome text of the language in `language-directory`.
+Write a document for learners in the language's own repository, in its `docs` folder, so that its documentation workflow publishes it with the rest of the language's documentation, and give the keys in the welcome text of the language in `language-directory`, with a link to the document.
 
 <!-- cspell:ignore builtinconsts -->

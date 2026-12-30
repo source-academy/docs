@@ -17,7 +17,7 @@ A push to `main` in `sicp` therefore changes what learners see, without a releas
 
 The sections refer to their figures by path, such as `img_javascript/ch1-Z-G-7.svg`, and the frontend loads those from the same site.
 
-Treat these names and the shape of the JSON as an interface: a change in `sicp` needs the matching change in the frontend, and the two are deployed separately. The list of sections can also grow, because SICPy is published a few chapters at a time. This is why the frontend fetches the table of contents and does not keep its own.
+Treat these names and the shape of the JSON as an interface: a change in `sicp` needs the matching change in the frontend, and the two are deployed separately. Both books have five chapters, but the deployment of `sicp` can hold back the later chapters of a book (`SICP_PUBLISHED_CHAPTERS` in `.github/workflows/deploy-pages.yml`), so the list of sections can change. This is why the frontend fetches the table of contents and does not keep its own.
 
 To use another copy of the files, for example one built locally, set `REACT_APP_SICPJS_BACKEND_URL` in the frontend; it applies to both books. [Developing `sicp`](https://github.com/source-academy/sicp/blob/main/docs/development.md) shows how to serve one.
 

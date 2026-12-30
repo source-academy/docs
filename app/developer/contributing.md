@@ -19,6 +19,7 @@ How to contribute to Source Academy, in any of its repositories. This is the pag
 
 ## Conventions that apply everywhere
 
+- **npm packages:** a package that is published to npm is named `@sourceacademy/...`. It declares its entry points with the `exports` field of `package.json`, not with `main`; older packages move to `exports` when they can.
 - **Node.js:** every repository that uses it uses one version, described on the [Node.js version](./node-version) page.
 - **Comments:** the playbook is on the [Cleaning up comments](./comment-cleanup) page. A pull request that only changes comments follows it.
 - **Names:** "Source Academy" is the system, "the backend" and "the frontend" are its parts, and "Cadet" is only a version and a name in code: see [Versions and names](../learner/versions-and-names).

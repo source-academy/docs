@@ -23,6 +23,7 @@ How to contribute to Source Academy, in any of its repositories. This is the pag
 - **Node.js:** every repository that uses it uses one version, described on the [Node.js version](./node-version) page.
 - **Comments:** the playbook is on the [Cleaning up comments](./comment-cleanup) page. A pull request that only changes comments follows it.
 - **Names:** "Source Academy" is the system, "the backend" and "the frontend" are its parts, and "Cadet" is only a version and a name in code: see [Versions and names](../learner/versions-and-names).
+- **Documentation:** [Writing documentation](./writing-documentation) says where a new page goes.
 - **One change per pull request.** A small pull request is reviewed sooner than a large one, and is easier to take back.
 
 ## Reporting a security problem

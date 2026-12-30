@@ -5,6 +5,7 @@ For people who build and maintain Source Academy.
 - [Architecture](./architecture/): how the frontend, backend, grader, Conductor, the directories, the evaluators and the plugins fit together.
 - [Design documents](./design-documents): the designs and plans, and their status.
 - [Contributing](./contributing): how to propose and make a change in any repository.
+- [Writing documentation](./writing-documentation): where a new page goes, and the conventions for pages.
 - [Languages and tools](./languages-and-tools): where the documentation of each language implementation and tool is.
 - [The backend API](./backend-api): the reference of the backend's HTTP API.
 - [Keeping the organisation healthy](./keeping-the-organisation-healthy): the monthly look and the pre-semester checklist.

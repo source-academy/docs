@@ -8,7 +8,7 @@ Use the scripts in `package.json`. The repository uses Yarn 4 (`corepack enable`
 - Format: `yarn format`; Prettier checks the whole repository, so format the Markdown you add (bullets are `-`).
 - Spelling: `yarn lint:spell` (cspell, configured in `cspell.config.js`). Add a word to the configuration only if it is not an error.
 - Links: `links.yml` builds the site and runs lychee (`lychee.toml`) on every pull request and every Monday. The folders that other repositories publish into this site (`/backend`, `/javascript`, `/ocaml`, `/python`, `/scheme`, `/torch`) are not in the build, so links to them are excluded in `lychee.toml`; add a new one there.
-- The pages are Markdown under `app/` (`app/developer` is `/developer/`, and so on); the navigation and the redirects are in `.vitepress/config.ts`.
+- The pages are Markdown under `app/` (`app/developer` is `/developer/`, and so on); the navigation is in `.vitepress/config.ts`. `app/developer/writing-documentation.md` says where a new page goes.
 - `tools/org-health` is the monthly organisation scan (`org-health.yml`).
 - How to work on one repository's code is documented in that repository's `docs/` folder. This site is for how the repositories fit together and for readers outside any one of them: contributors to any repository, educators and learners.
 - Other repositories publish their documentation into folders of the `docs.sourceacademy.org` repository, not into this one: do not put their pages here.

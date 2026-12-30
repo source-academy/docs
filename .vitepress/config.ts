@@ -70,6 +70,10 @@ export default defineConfig({
           items: [
             { text: "Contributing", link: "/developer/contributing" },
             {
+              text: "Writing documentation",
+              link: "/developer/writing-documentation",
+            },
+            {
               text: "Languages and tools",
               link: "/developer/languages-and-tools",
             },

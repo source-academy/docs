@@ -45,7 +45,13 @@ export default defineConfig({
       },
       {
         text: "Libraries",
-        items: [{ text: "torch", link: "/torch/", target: "_self" }],
+        items: [
+          {
+            text: "Modules",
+            link: "https://source-academy.github.io/modules/documentation/",
+          },
+          { text: "torch", link: "/torch/", target: "_self" },
+        ],
       },
       { text: "Developer", link: "/developer/" },
       { text: "Educator", link: "/educator/" },

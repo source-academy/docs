@@ -35,6 +35,10 @@ hero:
 ## Libraries
 
 <div class="landing-grid">
+<a class="landing-card" href="https://source-academy.github.io/modules/documentation/">
+<strong>Modules</strong>
+<span>The libraries that programs can import, such as runes, curves and sounds.</span>
+</a>
 <a class="landing-card" href="/torch/" target="_self">
 <strong>torch</strong>
 <span>A PyTorch-style library in TypeScript, with an educational focus: API documentation.</span>

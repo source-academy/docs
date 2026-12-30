@@ -18,7 +18,7 @@ Staff create and edit achievements and goals at the address of the dashboard fol
 
 ### Achievements
 
-An achievement has a title, XP, an ability (Core, Effort, Exploration, Community or Flex), and optionally a release date and a deadline. Without a release date it is released at once, and without a deadline it does not expire. Its view holds the description, images and completion text.
+An achievement has a title, XP, and optionally a release date and a deadline. Without a release date it is released at once, and without a deadline it does not expire. Its view holds the description, images and completion text.
 
 Further settings are:
 

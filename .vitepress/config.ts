@@ -6,7 +6,7 @@ export default defineConfig({
 
   lang: "en-US",
   // Published at the root of https://docs.sourceacademy.org: the landing page, and the folders developer, educator and
-  // learner (see .github/workflows/deploy.yml). The other root folders (/backend, /javascript, /python, /scheme, /torch and the older ones) belong
+  // learner (see .github/workflows/deploy.yml). The other root folders (/backend, /javascript, /ocaml, /python, /scheme, /torch and the older ones) belong
   // to other publishers, so this site keeps its own files under docs-assets.
   base: "/",
   assetsDir: "docs-assets",
@@ -36,6 +36,11 @@ export default defineConfig({
           { text: "JavaScript", link: "/javascript/", target: "_self" },
           { text: "Python", link: "/python/", target: "_self" },
           { text: "Scheme", link: "/scheme/", target: "_self" },
+          { text: "OCaml", link: "/ocaml/", target: "_self" },
+          {
+            text: "All languages and tools",
+            link: "/developer/languages-and-tools",
+          },
         ],
       },
       {
@@ -58,6 +63,10 @@ export default defineConfig({
           text: "Developers",
           items: [
             { text: "Contributing", link: "/developer/contributing" },
+            {
+              text: "Languages and tools",
+              link: "/developer/languages-and-tools",
+            },
             { text: "The backend API", link: "/developer/backend-api" },
             {
               text: "Keeping the organisation healthy",

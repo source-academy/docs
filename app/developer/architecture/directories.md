@@ -1,6 +1,6 @@
 # Directories
 
-Three static JSON files tell the frontend what exists: the **language directory**, the **plugin directory** and the **modules directory**. All three are published on GitHub Pages and read by the browser at run time, so that adding a language, a tool or a module does not mean changing the frontend. Checked against the repositories and the published files on 28 November 2026.
+Three static JSON files tell the frontend what exists: the **language directory**, the **plugin directory** and the **modules directory**. All three are published on GitHub Pages and read by the browser at run time, so that adding a language, a tool or a module does not mean changing the frontend. Checked against the repositories and the published files on 30 December 2026.
 
 ## Language directory
 
@@ -8,7 +8,7 @@ Three static JSON files tell the frontend what exists: the **language directory*
 
 - A **language definition** (`ILanguageDefinition`) has an id, a name, the evaluators that can run it, and optional settings: an editor configuration, a `textbook` (its label, route, base URL, cover image, and the `chapters` of the book that are written in this language, so that a snippet in a chapter runs in the right language), and `documentation` (the language's own documentation URL and its modules documentation URL, which make the frontend show a Documentation tab).
 - An **evaluator definition** (`IEvaluatorDefinition`) has an id, a name, the URL of the evaluator's entry file, its capabilities, and optionally a `plugin`: an id in the plugin directory whose tab presents what the evaluator computes. The host hides such an evaluator from the evaluator dropdown and selects it when the user opens that plugin's tab. This is how the Stepper, the E-Stepper and the CSE machine are offered: as evaluators of the same language that name a plugin.
-- Today it has 13 languages: Python §1, §2, §3, §4, §4 Typed and full Python; Source §1 to §4; Scheme; Java; OCaml. Python has several evaluators per language (compiled to JavaScript, a virtual machine, WebAssembly, CPython through Pyodide, and one for each tool). The evaluator URLs point to the GitHub Pages sites of the evaluator repositories (see [Evaluators](./evaluators)).
+- Today it has 18 languages: Python §1, §2, §3, §4, §4 Typed and full Python; JavaScript §1 to §4; Scheme §1 to §4 and full Scheme; Java; OCaml; C. Python has several evaluators per language (compiled to JavaScript, a virtual machine, WebAssembly, CPython through Pyodide, and one for each tool). The evaluator URLs point to the GitHub Pages sites of the evaluator repositories (see [Evaluators](./evaluators)).
 - To add a language, add its definition to `src/languages.ts`.
 
 ## Plugin directory

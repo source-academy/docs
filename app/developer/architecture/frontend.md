@@ -1,6 +1,6 @@
 # Frontend
 
-[`frontend`](https://github.com/source-academy/frontend) is the web application that learners and staff use: React, Redux with sagas, and Blueprint for the interface. Checked against the repository's README and source layout on 28 November 2026.
+[`frontend`](https://github.com/source-academy/frontend) is the web application that learners and staff use: React, Redux with sagas, and Blueprint for the interface. Checked against the repository's README and source layout on 30 December 2026.
 
 ## What it contains
 

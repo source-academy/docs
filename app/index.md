@@ -52,6 +52,10 @@ hero:
 <strong>Architecture</strong>
 <span>How the frontend, backend, grader, Conductor, the directories, the evaluators and the plugins fit together.</span>
 </a>
+<a class="landing-card" href="/developer/slangs/">
+<strong>Writing a language</strong>
+<span>For developers of a slang: the evaluator, Conductor, editor support, documentation and release.</span>
+</a>
 <a class="landing-card" href="/developer/writing-a-visualizer-plugin">
 <strong>Writing a visualizer plugin</strong>
 <span>How to make a tool that shows a program's execution in the workspace.</span>

@@ -98,6 +98,25 @@ export default defineConfig({
           ],
         },
         {
+          text: "Writing a language",
+          items: [
+            { text: "Overview", link: "/developer/slangs/" },
+            { text: "The evaluator", link: "/developer/slangs/evaluator" },
+            {
+              text: "Editor support",
+              link: "/developer/slangs/editor-support",
+            },
+            {
+              text: "Language documentation",
+              link: "/developer/slangs/documentation",
+            },
+            {
+              text: "Testing and releasing",
+              link: "/developer/slangs/publishing",
+            },
+          ],
+        },
+        {
           text: "Architecture",
           items: [
             { text: "Design documents", link: "/developer/design-documents" },

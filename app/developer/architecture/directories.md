@@ -1,6 +1,6 @@
 # Directories
 
-Three static JSON files tell the frontend what exists: the **language directory**, the **plugin directory** and the **modules directory**. All three are published on GitHub Pages and read by the browser at run time, so that adding a language, a tool or a module does not mean changing the frontend. Checked against the repositories and the published files on 30 December 2026.
+Three static JSON files tell the frontend what exists: the **language directory**, the **plugin directory** and the **modules directory**. All three are published on GitHub Pages and read by the browser at run time, so that adding a language, a tool or a module does not mean changing the frontend.
 
 ## Language directory
 

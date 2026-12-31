@@ -1,6 +1,6 @@
 # Language documentation
 
-What to write about a language, how to publish it, and how the frontend finds it. Checked against `language-directory`, the frontend and the documentation workflows of `py-slang`, `js-slang`, `scm-slang` and `ocaml-slang` on 31 December 2026.
+What to write about a language, how to publish it, and how the frontend finds it.
 
 ## What to write
 

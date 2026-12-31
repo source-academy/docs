@@ -1,6 +1,6 @@
 # Deployment
 
-Where each part runs. Checked against the backend's `deployment/` folder and the repositories' workflows on 30 December 2026; what is not recorded in a repository is marked as such.
+Where each part runs. What is not recorded in a repository is marked as such.
 
 ## The backend: AWS, described in Terraform
 

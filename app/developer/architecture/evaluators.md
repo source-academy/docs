@@ -1,6 +1,6 @@
 # Evaluators
 
-An **evaluator** runs programs of one language, as a [Conductor](./conductor) runner: in a Web Worker in the browser, and in a worker thread in the [grader](./grader). The [language directory](./directories) names each evaluator and gives the URL of its entry file. Checked against the language directory and the repositories on 30 December 2026.
+An **evaluator** runs programs of one language, as a [Conductor](./conductor) runner: in a Web Worker in the browser, and in a worker thread in the [grader](./grader). The [language directory](./directories) names each evaluator and gives the URL of its entry file.
 
 | Language                                         | Repository                                                     | Notes                                                                                                                                                                                                                                              |
 | ------------------------------------------------ | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

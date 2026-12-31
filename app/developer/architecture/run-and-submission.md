@@ -1,6 +1,6 @@
 # A run in the workspace, and a submission
 
-Two paths cross most of the parts. Both were traced through the code on 30 December 2026.
+Two paths cross most of the parts.
 
 ## A run in the workspace
 

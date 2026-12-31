@@ -1,6 +1,6 @@
 # Testing and releasing a language
 
-How to try an evaluator in the frontend, deploy it, add it to the language directory, and have it grade. Checked against `language-directory`, the frontend and the grader on 31 December 2026.
+How to try an evaluator in the frontend, deploy it, add it to the language directory, and have it grade.
 
 ## Try it in the frontend
 

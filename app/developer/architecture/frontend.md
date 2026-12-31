@@ -20,4 +20,4 @@ The frontend is being arranged so that it knows no tool and no language (see [fr
 
 ## Where to read more
 
-The repository's README (set-up) and [`docs/`](https://github.com/source-academy/frontend/tree/main/docs) (environment variables, the source layout, the game engine and other larger features). How components are styled is in [CSS modules](https://github.com/source-academy/frontend/blob/main/docs/css-modules.md).
+The repository's README (set-up) and [`docs/`](https://github.com/source-academy/frontend/tree/main/docs) (environment variables, the source layout, the game engine and other larger features). How components are styled is in [CSS modules](https://github.com/source-academy/frontend/blob/main/docs/css-modules.md). What each role may do, and how code asks, is in [Permissions](https://github.com/source-academy/frontend/blob/main/docs/permissions.md).

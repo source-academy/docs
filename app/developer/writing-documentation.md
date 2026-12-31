@@ -33,7 +33,6 @@ The language documentation (`/javascript`, `/python`, `/scheme`, `/ocaml`) and t
 - A file is named in lower case with hyphens, such as `keyboard-shortcuts.md`.
 - A page starts with a `#` title and a sentence saying what it covers. The folder says who it is for.
 - Describe how things work now. History belongs in commit messages and issues.
-- A page that describes code says which files it was checked against and when, so that a maintainer can tell what to update.
 - Link to a page in another repository with a plain link to its default branch.
 - A diagram is an inline SVG that uses the theme's colors (see the [architecture overview](./architecture/)), so that it reads in light and dark mode. A screenshot is an image file.
 

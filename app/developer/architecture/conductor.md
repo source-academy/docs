@@ -1,6 +1,6 @@
 # Conductor
 
-[`conductor`](https://github.com/source-academy/conductor) is the standard communication interface for languages: the one way in which a host and an evaluator talk, whatever the language. Checked against version 1.0.1 of the repository on 31 December 2026.
+[`conductor`](https://github.com/source-academy/conductor) is the standard communication interface for languages: the one way in which a host and an evaluator talk, whatever the language.
 
 ## Terms
 

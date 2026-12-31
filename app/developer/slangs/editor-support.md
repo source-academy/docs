@@ -1,6 +1,6 @@
 # Editor support
 
-How a language gets syntax highlighting, indentation, completion, hover documentation and the highlighting of a name's occurrences. Checked against `plugins` (`common-autocomplete`, `runner-autocomplete`, `web-autocomplete`), the frontend and `py-slang` on 31 December 2026.
+How a language gets syntax highlighting, indentation, completion, hover documentation and the highlighting of a name's occurrences.
 
 ## One runner plugin
 

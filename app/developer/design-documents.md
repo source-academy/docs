@@ -1,6 +1,6 @@
 # Design documents
 
-Where the designs and plans of Source Academy are, and how far each one has got. Checked against the repositories on 29 December 2026.
+Where the designs and plans of Source Academy are, and how far each one has got.
 
 | Status          | Meaning                                              |
 | --------------- | ---------------------------------------------------- |

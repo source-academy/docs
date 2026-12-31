@@ -1,6 +1,6 @@
 # Writing a language
 
-For developers of a **slang**: a language implementation that runs in Source Academy, such as `py-slang` or `js-slang`. This guide goes from an empty repository to a language that learners can choose. Checked against the repositories on 31 December 2026.
+For developers of a **slang**: a language implementation that runs in Source Academy, such as `py-slang` or `js-slang`. This guide goes from an empty repository to a language that learners can choose.
 
 ## How a language fits in
 

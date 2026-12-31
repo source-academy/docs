@@ -1,6 +1,6 @@
 # The evaluator
 
-How Conductor connects a language to the frontend, and what an evaluator has to do. Checked against `conductor` 1.0.1, the frontend (`src/features/conductor`, `src/commons/sagas`) and `py-slang` on 31 December 2026.
+How Conductor connects a language to the frontend, and what an evaluator has to do.
 
 ## The parts
 

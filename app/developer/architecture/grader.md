@@ -1,6 +1,6 @@
 # Grader
 
-[`grader`](https://github.com/source-academy/grader) runs a submission's test cases and reports a score for each. It is a component of the [backend](./backend), runs as an AWS Lambda function, and **knows no language**: the language is whatever evaluator the event names. Checked against the repository's README on 30 December 2026.
+[`grader`](https://github.com/source-academy/grader) runs a submission's test cases and reports a score for each. It is a component of the [backend](./backend), runs as an AWS Lambda function, and **knows no language**: the language is whatever evaluator the event names.
 
 ## What it does
 

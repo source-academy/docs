@@ -30,5 +30,3 @@ The same site has the PDF editions, the side-by-side comparisons with the Scheme
 `sicp` tests the programs of the books with [`js-slang`](https://github.com/source-academy/js-slang) and [`py-slang`](https://github.com/source-academy/py-slang), installed from npm. A new version reaches the books' tests when `sicp` updates its dependency.
 
 ---
-
-Checked against `sicp` (`javascript/parseXmlJson.js`, `javascript/generateTocJson.js`, `javascript/search.ts`, `.github/workflows/deploy-pages.yml`) and `frontend` (`src/queryKeys/sicp.ts`, `src/features/textbook/navigationBar/autocomplete/query.ts`, `src/features/sicp/parser/ParseJson.tsx`).

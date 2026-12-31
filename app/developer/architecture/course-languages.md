@@ -1,6 +1,6 @@
 # Course languages
 
-A course chooses what its users can select out of the [language directory](./directories): languages, evaluators, tools and textbooks, arranged in **menu groups**. The directory says what exists; the course configuration says what is offered. What an educator does with it is in [Languages of your course](../../educator/languages). Checked against the frontend and the backend on 29 December 2026.
+A course chooses what its users can select out of the [language directory](./directories): languages, evaluators, tools and textbooks, arranged in **menu groups**. The directory says what exists; the course configuration says what is offered. What an educator does with it is in [Languages of your course](../../educator/languages).
 
 ## The configuration
 

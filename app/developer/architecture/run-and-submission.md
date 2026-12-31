@@ -8,7 +8,7 @@ Two paths cross most of the parts. Both were traced through the code on 30 Decem
 2. On Run, the frontend creates a [Conductor](./conductor) host: it starts the evaluator's entry file, named in the directory, as a **Web Worker**, and registers a host plugin (`src/features/conductor`).
 3. The frontend sends the program. The evaluator may ask the host for other files (`requestFile`); the frontend answers from the workspace's files, and serves the editor's per-run settings (the breakpoint lines) as a virtual file.
 4. If the program imports a **module**, the module loader plugin finds it through the modules directory and loads the bundle.
-5. The evaluator sends **output** on the `__stdio` channel, the **result** on `__result` and **errors** on `__error`; the REPL shows them. Status changes go on `__status`.
+5. The evaluator sends **output**, the **result** and **errors** on the `__stdio` channel; the REPL shows them. Status changes go on `__status`.
 6. If the evaluator belongs to a **tool** (it names a plugin in the language directory), it asks the host to load the plugin (`hostLoadPlugin(id)`). The host looks the id up in the [plugin directory](./directories), imports the bundle from the URL given there, and the plugin registers its **tab**. The evaluator then streams its steps on the plugin's channel; the tab draws them, and can ask for a replay if it was opened late.
 
 ## A submission

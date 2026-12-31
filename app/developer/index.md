@@ -9,6 +9,7 @@ For people who build and maintain Source Academy.
 - [Languages and tools](./languages-and-tools): where the documentation of each language implementation and tool is.
 - [The backend API](./backend-api): the reference of the backend's HTTP API.
 - [Keeping the organisation healthy](./keeping-the-organisation-healthy): the monthly look and the pre-semester checklist.
+- [Writing a language](./slangs/): the guide for developers of a slang: the evaluator, editor support, documentation and release.
 - [Writing a visualizer plugin](./writing-a-visualizer-plugin): how to make a tool that shows a program's execution in the workspace.
 - [Declaring editor commands](./declaring-editor-commands): how a language adds keyboard shortcuts to the editor.
 - [Node.js version](./node-version): the one Node.js version used across the repositories.

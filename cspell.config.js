@@ -103,6 +103,14 @@ export default defineConfig({
     "Xinyi",
     "Zhang",
     "Zhao",
+    "Aarav",
+    "builtinconsts",
+    "cstyle",
+    "Lezer",
+    "Malani",
+    "mylanguage",
+    "outdents",
+    "peaceiris",
   ],
   patterns: [
     {

@@ -4,7 +4,7 @@
 
 ## What it contains
 
-- **Workspaces**: the Playground (write and run programs), the assessment workspaces (missions, quests and contests), and the grading and editing workspaces for staff. The source is under `src/commons` (parts shared by the workspaces: editor, REPL, side content, control bar) and `src/features` (one folder per feature: `playground`, `assessments`, `grading`, `adminPanel`, `game`, `leaderboard`, `ragChat`, `github`, `persistence`, `remoteExecution`, ...).
+- **Workspaces**: the Playground (write and run programs), the assessment workspaces (missions, quests and contests), and the grading and editing workspaces for staff. The source is under `src/commons` (parts shared by the workspaces: editor, REPL, side content, control bar) and `src/features` (one folder per feature: `playground`, `assessments`, `grading`, `adminPanel`, `game`, `leaderboard`, `ragChat`, `github`, `persistence`, `remoteExecution`, ...). [Source layout](https://github.com/source-academy/frontend/blob/main/docs/source-layout.md) says where code goes.
 - **Side-content tabs**: the panels next to the editor (the stepper, visualizers, the documentation tab, and so on). Tools that show a run are plugins that contribute a tab; see [Plugins and modules](./plugins-and-modules).
 - **Language selection**: the choice of a language and of an evaluator for it comes from the [language directory](./directories). The code is in `src/features/directory`.
 - **Running a program**: `src/features/conductor` creates a [Conductor](./conductor) host: it starts the evaluator in a Web Worker (`createConductor.ts`, `BrowserHostPlugin.ts`), answers its requests for files and for plugins to load, and loads modules.

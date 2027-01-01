@@ -30,7 +30,7 @@ In a quiet month there is nothing to do.
 - [ ] Merge or close the grouped dependency updates, and look at the major updates that wait on each repository's Dependency Dashboard issue.
 - [ ] Check that the default branch of every active repository is green.
 - [ ] Update the [versions page](../learner/versions-and-names).
-- [ ] Update the [contributors page](https://sourceacademy.org/contributors). The list of people comes from GitHub; the versions and the leadership are written by hand in [`ContributorsDetails.tsx`](https://github.com/source-academy/frontend/blob/main/src/pages/contributors/subcomponents/ContributorsDetails.tsx).
+- [ ] Update the [contributors page](https://sourceacademy.org/contributors). The list of people comes from GitHub; the versions and the leadership are written by hand in [`ContributorsDetails.tsx`](https://github.com/source-academy/frontend/blob/main/src/features/contributors/ContributorsDetails.tsx).
 
 To keep a record of a run, copy the checklist into an issue in the `docs` repository.
 
